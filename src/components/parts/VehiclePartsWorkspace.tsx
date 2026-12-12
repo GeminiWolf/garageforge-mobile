@@ -118,7 +118,7 @@ export function VehiclePartsWorkspace({
     // so every step offers a way back.
     clearTimeout(undoTimer.current);
     setUndo({ partId, name: part.name, previous: part.status, next });
-    undoTimer.current = setTimeout(() => setUndo(null), 5000);
+    undoTimer.current = setTimeout(() => setUndo(null), UNDO_MS);
   };
 
   const scopes: Array<{ value: Scope; label: string }> = [
@@ -136,9 +136,11 @@ export function VehiclePartsWorkspace({
     budgetParts.length === 0
       ? null
       : missingEstimates === budgetParts.length
-      ? 'still to buy, not priced'
+      ? `${budgetParts.length} ${
+          budgetParts.length === 1 ? 'part' : 'parts'
+        } to buy, no price yet`
       : `${formatMoney(totalNeeded, currency)} still to buy${
-          missingEstimates ? ` (${missingEstimates} not priced)` : ''
+          missingEstimates ? ` (${missingEstimates} without a price)` : ''
         }`;
   const moneyParts = [
     spentOrOrdered > 0
@@ -302,9 +304,20 @@ export function VehiclePartsWorkspace({
           )
         }
       />
+      {parts.length > 0 ? (
+        <Fab
+          label="Add part"
+          onPress={() => navigation.navigate('AddPart', { vehicleId })}
+        />
+      ) : null}
       {undo ? (
+        // Sits above Add part, which stays put, so a late tap on Undo
+        // never lands on Add part once the bar has gone.
         <View
-          style={[styles.undoBar, { bottom: spacing.xl + insets.bottom }]}
+          style={[
+            styles.undoBar,
+            { bottom: FAB_BOTTOM + FAB_HEIGHT + spacing.md + insets.bottom },
+          ]}
           accessibilityLiveRegion="polite"
         >
           <Text style={styles.undoText} numberOfLines={1}>
@@ -328,15 +341,15 @@ export function VehiclePartsWorkspace({
             </Text>
           </Pressable>
         </View>
-      ) : parts.length > 0 ? (
-        <Fab
-          label="Add part"
-          onPress={() => navigation.navigate('AddPart', { vehicleId })}
-        />
       ) : null}
     </View>
   );
 }
+
+const UNDO_MS = 6000;
+/** Must match the Fab's default bottom gap and height. */
+const FAB_BOTTOM = 24;
+const FAB_HEIGHT = 56;
 
 const styles = StyleSheet.create({
   root: { flex: 1 },

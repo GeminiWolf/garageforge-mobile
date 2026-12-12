@@ -92,16 +92,8 @@ export function VehicleCard({
           <View style={styles.progress}>
             <View style={styles.progressLabels}>
               <Text size="md">{progressLabel}</Text>
-              <Text
-                size="md"
-                tone="muted"
-                style={tabularNums}
-                accessibilityLabel={`${formatMoney(
-                  spentOrOrdered,
-                  currency,
-                )} spent or ordered`}
-              >
-                {formatMoney(spentOrOrdered, currency)}
+              <Text size="md" tone="muted" style={tabularNums}>
+                {`${formatMoney(spentOrOrdered, currency)} spent`}
               </Text>
             </View>
             <ProgressBar

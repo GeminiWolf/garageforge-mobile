@@ -156,12 +156,12 @@ export function BudgetScreen() {
                   max={monthlyCap}
                   height={10}
                   warning={isSpendingAlert && !isOverCap}
-                  accessibilityLabel="Spent and ordered versus monthly cap"
+                  accessibilityLabel="Spent versus monthly cap"
                   style={styles.bar}
                 />
                 <View style={styles.barScale}>
                   <Text size="md" tone="muted" style={tabularNums}>
-                    {formatMoney(used, currency)} used
+                    {formatMoney(used, currency)} spent
                   </Text>
                   <Text size="md" tone="muted" style={tabularNums}>
                     {formatMoney(monthlyCap, currency)} cap
@@ -170,7 +170,7 @@ export function BudgetScreen() {
                 <View style={styles.tiles}>
                   <View style={styles.tile}>
                     <Text size="md" tone="muted">
-                      Spent
+                      Paid
                     </Text>
                     <Text style={[styles.tileAmount, tabularNums]}>
                       {formatMoney(spent, currency)}
@@ -186,16 +186,16 @@ export function BudgetScreen() {
                   </View>
                 </View>
                 <Text size="md" tone="muted">
-                  {formatMoney(totalNeeded, currency)} estimated for parts still
-                  to buy
+                  {`Still to buy: ${formatMoney(
+                    totalNeeded,
+                    currency,
+                  )} estimated`}
                 </Text>
                 {isSpendingAlert && !isOverCap ? (
                   <StatusPill
                     tone="warning"
                     size="md"
-                    label={`${Math.round(
-                      usagePercent,
-                    )}% of the cap is spoken for`}
+                    label={`${Math.round(usagePercent)}% of the cap spent`}
                   />
                 ) : null}
                 {missingEstimates ? (
@@ -228,9 +228,9 @@ export function BudgetScreen() {
                 </Pressable>
                 {showDetails ? (
                   <Text size="md" tone="muted">
-                    Spent is what you’ve paid this month. Ordered parts count at
-                    their estimate until you add what you paid. Parts you still
-                    need to buy don’t count yet.
+                    Spent is Paid plus Ordered. Paid is what you’ve paid this
+                    month. Ordered parts count at their estimate until you add
+                    what you paid. Parts still to buy don’t count yet.
                   </Text>
                 ) : null}
               </View>

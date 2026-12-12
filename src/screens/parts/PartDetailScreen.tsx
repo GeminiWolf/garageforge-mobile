@@ -233,9 +233,9 @@ export function PartDetailScreen({ navigation, route }: Props) {
           <Input
             appearance="outlined"
             size="lg"
-            label="Actual"
+            label="Paid"
             leftSection={currencySymbol}
-            placeholder="When paid"
+            placeholder="Not yet"
             value={draft.actualCost}
             onChangeText={v => updateDraftField('actualCost', v)}
             keyboardType="decimal-pad"

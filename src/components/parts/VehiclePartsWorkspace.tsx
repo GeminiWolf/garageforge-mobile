@@ -32,7 +32,7 @@ import { getChecklistParts } from '../../utils/filterChecklistParts';
 import { formatMoney } from '../../utils/formatMoney';
 import { getVehicleHealth } from '../../utils/healthSummary';
 import { hasPartEstimate } from '../../utils/partEstimate';
-import { statusFromChecklistChecked } from '../../utils/partsChecklistStatus';
+import { STATUS_LABELS, nextStatus } from '../../utils/partStatus';
 import { useBudgetOverview } from '../../hooks/useBudgetOverview';
 import { useDebounce } from '../../hooks/useDebounce';
 import type { PartStatus } from '../../types/garage';
@@ -100,23 +100,25 @@ export function VehiclePartsWorkspace({
     partId: string;
     name: string;
     previous: PartStatus;
+    next: PartStatus;
   } | null>(null);
   const undoTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
   useEffect(() => () => clearTimeout(undoTimer.current), []);
 
-  const handlePartCheckedChange = (partId: string, checked: boolean) => {
+  const handleAdvance = (partId: string) => {
     const part = parts.find(item => item.id === partId);
-    updateTrackedPart(partId, { status: statusFromChecklistChecked(checked) });
-    clearTimeout(undoTimer.current);
-    if (checked && part) {
-      // Ticked parts leave the Open view, so offer a way back.
-      setUndo({ partId, name: part.name, previous: part.status });
-      undoTimer.current = setTimeout(() => setUndo(null), 5000);
-    } else {
-      setUndo(null);
+    if (!part) {
+      return;
     }
+    const next = nextStatus(part.status);
+    updateTrackedPart(partId, { status: next });
+    // Installed parts leave the Open view, and any tap can land by accident,
+    // so every step offers a way back.
+    clearTimeout(undoTimer.current);
+    setUndo({ partId, name: part.name, previous: part.status, next });
+    undoTimer.current = setTimeout(() => setUndo(null), 5000);
   };
 
   const scopes: Array<{ value: Scope; label: string }> = [
@@ -158,7 +160,7 @@ export function VehiclePartsWorkspace({
         <View style={styles.tiles}>
           <View style={styles.tile}>
             <Text size="md" tone="muted">
-              Spent or ordered
+              Spent
             </Text>
             <Text weight="semibold" style={[styles.amount, tabularNums]}>
               {formatMoney(spentOrOrdered, currency)}
@@ -252,12 +254,8 @@ export function VehiclePartsWorkspace({
             <TrackedPartRow
               part={item}
               currency={currency}
-              checkbox
-              checked={item.status === 'installed'}
               divider={index < checklist.length - 1}
-              onCheckedChange={checked =>
-                handlePartCheckedChange(item.id, checked)
-              }
+              onAdvance={() => handleAdvance(item.id)}
               onPress={() =>
                 navigation.navigate('PartDetail', { partId: item.id })
               }
@@ -267,7 +265,7 @@ export function VehiclePartsWorkspace({
         ListFooterComponent={
           checklist.length > 0 ? (
             <Text size="md" tone="muted" style={styles.hint}>
-              Tick a part when it’s installed
+              Tap a part’s circle to move it to the next step
             </Text>
           ) : null
         }
@@ -275,7 +273,7 @@ export function VehiclePartsWorkspace({
           parts.length === 0 ? (
             <EmptyState
               title="No parts on this job yet"
-              subtitle="Add the parts this job needs. Tick one off when it’s installed."
+              subtitle="Add the parts this job needs, then move each one along as it’s sourced, delivered and fitted."
               actionLabel="Add part"
               onAction={() => navigation.navigate('AddPart', { vehicleId })}
             />
@@ -309,11 +307,13 @@ export function VehiclePartsWorkspace({
           accessibilityLiveRegion="polite"
         >
           <Text style={styles.undoText} numberOfLines={1}>
-            {undo.name} marked installed
+            {`${undo.name}: ${STATUS_LABELS[undo.next]}`}
           </Text>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Undo marking ${undo.name} installed`}
+            accessibilityLabel={`Undo, put ${undo.name} back to ${
+              STATUS_LABELS[undo.previous]
+            }`}
             hitSlop={spacing.sm}
             onPress={() => {
               updateTrackedPart(undo.partId, { status: undo.previous });

@@ -14,6 +14,17 @@ export const STATUS_LABELS: Record<PartStatus, string> = {
   installed: 'Installed',
 };
 
+/**
+ * The step a part moves to from the row control: one step forward, and
+ * Installed steps back to Awaiting delivery so a mistaken tap is easy to undo.
+ */
+export function nextStatus(status: PartStatus): PartStatus {
+  if (status === 'installed') {
+    return 'ordered';
+  }
+  return STATUS_ORDER[STATUS_ORDER.indexOf(status) + 1];
+}
+
 export const PRIORITY_LABELS: Record<PartPriority, string> = {
   urgent: 'Urgent',
   soon: 'Soon',

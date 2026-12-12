@@ -9,17 +9,16 @@ import {
   STATUS_LABELS,
   statusTone,
 } from '../../utils/partStatus';
-import { Checkbox } from '../common/Checkbox';
 import { StatusPill } from '../common/StatusPill';
 import { Text } from '../common/Text';
+import { StatusAdvanceButton } from './StatusAdvanceButton';
 
 type Props = {
   part: TrackedPart;
   currency: CurrencyCode;
   onPress: () => void;
-  checkbox?: boolean;
-  checked?: boolean;
-  onCheckedChange?: (checked: boolean) => void;
+  /** Shows the step control at the start of the row; tapping it moves the part on a step. */
+  onAdvance?: () => void;
   /** Thin line under the row (off for the last row in a panel). */
   divider?: boolean;
 };
@@ -28,9 +27,7 @@ export function TrackedPartRow({
   part,
   currency,
   onPress,
-  checkbox = false,
-  checked = false,
-  onCheckedChange,
+  onAdvance,
   divider = true,
 }: Props) {
   const price = partPrice(part);
@@ -48,7 +45,7 @@ export function TrackedPartRow({
         part.partNumber ? `part number ${part.partNumber}` : null,
         `${PRIORITY_LABELS[part.priority]} priority`,
         statusLabel,
-        price ? `${price.paid ? 'cost' : 'estimated'} ${cost}` : 'no price yet',
+        price ? `${price.paid ? 'paid' : 'estimated'} ${cost}` : 'no price yet',
       ]
         .filter(Boolean)
         .join(', ')}
@@ -58,11 +55,11 @@ export function TrackedPartRow({
         pressed && styles.pressed,
       ]}
     >
-      {checkbox ? (
-        <Checkbox
-          checked={checked}
-          onChange={onCheckedChange}
-          accessibilityLabel={`Mark ${part.name} installed`}
+      {onAdvance ? (
+        <StatusAdvanceButton
+          partName={part.name}
+          status={part.status}
+          onAdvance={onAdvance}
         />
       ) : null}
       <View style={styles.body}>

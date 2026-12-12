@@ -40,6 +40,10 @@ export function StatusStepper({ value, onChange }: Props) {
                 styles.dot,
                 done && styles.dotDone,
                 active && styles.dotActive,
+                active && {
+                  backgroundColor: colors[value],
+                  borderColor: colors[`${value}Soft`],
+                },
               ]}
             >
               {done ? (
@@ -98,10 +102,8 @@ const styles = StyleSheet.create({
     borderColor: colors.accent,
     borderStyle: 'solid',
   },
-  // The step the part is at: solid amber with a soft halo, never hollow.
+  // The step the part is at: solid in its status colour with a soft halo.
   dotActive: {
-    backgroundColor: colors.warning,
-    borderColor: colors.warningSoft,
     borderStyle: 'solid',
     borderWidth: 4,
     width: DOT + 8,

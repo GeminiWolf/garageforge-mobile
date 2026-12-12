@@ -36,7 +36,8 @@ function arc(index: number): string {
 }
 
 /**
- * Shows how far a part has got (one ring segment per step past To source)
+ * Shows how far a part has got (one ring segment per step past To source,
+ * in the status colour)
  * and moves it one step forward when tapped.
  */
 export function StatusAdvanceButton({ partName, status, onAdvance }: Props) {
@@ -66,7 +67,7 @@ export function StatusAdvanceButton({ partName, status, onAdvance }: Props) {
             <Path
               key={index}
               d={arc(index)}
-              stroke={index < step ? colors.accent : colors.borderStrong}
+              stroke={index < step ? colors[status] : colors.borderStrong}
               strokeWidth={STROKE}
               strokeLinecap="round"
               fill="none"

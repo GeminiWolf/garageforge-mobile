@@ -33,14 +33,14 @@ export const PRIORITY_LABELS: Record<PartPriority, string> = {
 
 export type PillTone = 'danger' | 'warning' | 'accent' | 'neutral' | 'info';
 
-/** Colour for a part's status pill: awaiting delivery stands out in amber. */
+/** Pill colour for each status, matching its ring and stepper colour. */
+const STATUS_TONES: Record<PartStatus, PillTone> = {
+  needed: 'neutral',
+  sourcing: 'info',
+  ordered: 'warning',
+  installed: 'accent',
+};
+
 export function statusTone(status: PartStatus): PillTone {
-  switch (status) {
-    case 'ordered':
-      return 'warning';
-    case 'installed':
-      return 'accent';
-    default:
-      return 'neutral';
-  }
+  return STATUS_TONES[status];
 }

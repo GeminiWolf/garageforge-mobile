@@ -1,9 +1,10 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { Vehicle } from '../../types/garage';
-import { colors, fontFamily, spacing } from '../../theme';
-import { carInitials, carSubtitle, carTitle } from '../../utils/carInfo';
+import { colors, spacing } from '../../theme';
+import { carSubtitle, carTitle } from '../../utils/carInfo';
 import { Text } from '../common/Text';
+import { MakeBadge } from './MakeBadge';
 
 type Props = {
   vehicle: Vehicle;
@@ -38,9 +39,7 @@ export function CarRow({
       accessibilityLabel={[title, subtitle, status].filter(Boolean).join(', ')}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <View style={styles.badge}>
-        <Text style={styles.initials}>{carInitials(vehicle)}</Text>
-      </View>
+      <MakeBadge vehicle={vehicle} />
       <View style={[styles.body, divider && styles.divider]}>
         <View style={styles.text}>
           <Text weight="medium" numberOfLines={1}>
@@ -75,19 +74,6 @@ const styles = StyleSheet.create({
     paddingLeft: spacing.lg,
   },
   pressed: { backgroundColor: colors.surfaceSunken },
-  badge: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.accentTint,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  initials: {
-    fontFamily: fontFamily.semibold,
-    fontSize: 14,
-    color: colors.accent,
-  },
   body: {
     flex: 1,
     minHeight: 64,

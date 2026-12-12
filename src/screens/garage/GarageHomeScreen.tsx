@@ -60,29 +60,29 @@ type Row =
     };
 
 const MONTHS = [
-  'JANUARY',
-  'FEBRUARY',
-  'MARCH',
-  'APRIL',
-  'MAY',
-  'JUNE',
-  'JULY',
-  'AUGUST',
-  'SEPTEMBER',
-  'OCTOBER',
-  'NOVEMBER',
-  'DECEMBER',
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ];
 
-/** "THIS MONTH", "OCTOBER", "MARCH 2025", or "NOT YET IN" for no visits. */
+/** "This month", "October", "March 2025", or "No jobs yet" for no visits. */
 function sectionFor(time: string | undefined, now: Date): string {
-  if (!time) return 'NO JOBS YET';
+  if (!time) return 'No jobs yet';
   const date = new Date(time);
   if (
     date.getFullYear() === now.getFullYear() &&
     date.getMonth() === now.getMonth()
   ) {
-    return 'THIS MONTH';
+    return 'This month';
   }
   const month = MONTHS[date.getMonth()];
   return date.getFullYear() === now.getFullYear()
@@ -138,11 +138,11 @@ export function GarageHomeScreen({ navigation }: Props) {
     const out: Row[] = [];
     let section = '';
     matches.forEach((item, index) => {
-      const label = item.open ? 'IN THE WORKSHOP' : sectionFor(item.last, now);
+      const label = item.open ? 'In the workshop' : sectionFor(item.last, now);
       const next = matches[index + 1];
       const nextLabel = next
         ? next.open
-          ? 'IN THE WORKSHOP'
+          ? 'In the workshop'
           : sectionFor(next.last, now)
         : '';
       if (label !== section) {
@@ -424,7 +424,6 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
     paddingBottom: spacing.sm,
     paddingLeft: spacing.xs,
-    letterSpacing: 0.4,
   },
   cardGap: { paddingBottom: spacing.md },
   rowWrap: {

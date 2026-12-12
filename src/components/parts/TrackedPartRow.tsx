@@ -77,7 +77,10 @@ export function TrackedPartRow({
         </View>
         {part.partNumber ? (
           <Text size="md" tone="muted" numberOfLines={1}>
-            Part no. {part.partNumber}
+            Part no.{' '}
+            <Text mono size="md" tone="muted">
+              {part.partNumber}
+            </Text>
           </Text>
         ) : null}
       </View>

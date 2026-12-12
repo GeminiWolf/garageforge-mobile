@@ -446,7 +446,7 @@ export function AddPartScreen({ navigation, route }: Props) {
                   containerStyle={styles.field}
                 />
                 <View style={styles.prioritySection}>
-                  <Text style={styles.sectionTitle}>PRIORITY</Text>
+                  <Text style={styles.sectionTitle}>Priority</Text>
                   <SegmentedControl
                     accessibilityLabel="Priority"
                     value={priority}
@@ -577,7 +577,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontFamily: fontFamily.semibold,
     fontSize: 13,
-    letterSpacing: 0.4,
     color: colors.textMuted,
     paddingHorizontal: 4,
   },

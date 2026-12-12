@@ -94,8 +94,8 @@ export function FindCarScreen({ navigation }: Props) {
                 style={styles.section}
               >
                 {searching
-                  ? `${cars.length} ${cars.length === 1 ? 'MATCH' : 'MATCHES'}`
-                  : 'RECENT CARS'}
+                  ? `${cars.length} ${cars.length === 1 ? 'match' : 'matches'}`
+                  : 'Recent cars'}
               </Text>
             ) : null}
           </View>
@@ -158,7 +158,6 @@ const styles = StyleSheet.create({
   section: {
     paddingTop: spacing.sm,
     paddingLeft: spacing.xs,
-    letterSpacing: 0.4,
   },
   rowWrap: {
     backgroundColor: colors.surfaceRaised,

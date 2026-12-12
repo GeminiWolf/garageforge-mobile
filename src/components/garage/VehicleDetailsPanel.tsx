@@ -321,7 +321,7 @@ export function VehicleDetailsPanel({ vehicleId, header, onStartJob }: Props) {
         <Section title="Engine">
           <View style={styles.panel}>
             <View style={styles.row}>
-              <Text tone="muted">Engine</Text>
+              <Text tone="muted">Type</Text>
               <View style={styles.engineValue}>
                 <Text style={styles.rowValue} numberOfLines={2}>
                   {engineLabel || 'Not recorded'}
@@ -349,6 +349,7 @@ export function VehicleDetailsPanel({ vehicleId, header, onStartJob }: Props) {
               <Text
                 style={styles.rowValue}
                 tone={vehicle.engineNumber ? 'default' : 'accent'}
+                mono={!!vehicle.engineNumber}
                 weight={vehicle.engineNumber ? 'regular' : 'medium'}
               >
                 {vehicle.engineNumber ?? 'Add engine number'}
@@ -655,7 +656,7 @@ function Section({
     <View style={styles.section}>
       <View style={styles.sectionHead}>
         <Text style={styles.sectionTitle} accessibilityRole="header">
-          {title.toUpperCase()}
+          {title}
         </Text>
         {action}
       </View>
@@ -712,7 +713,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontFamily: fontFamily.semibold,
     fontSize: 13,
-    letterSpacing: 0.4,
     color: colors.textMuted,
   },
   addAction: { flexDirection: 'row', alignItems: 'center', gap: 4 },

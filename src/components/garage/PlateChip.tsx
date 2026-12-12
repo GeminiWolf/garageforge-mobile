@@ -1,6 +1,6 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import { colors, fontFamily } from '../../theme';
+import { Platform, StyleSheet, View } from 'react-native';
+import { colors } from '../../theme';
 import { Text } from '../common/Text';
 
 /** A number plate, drawn as a small outlined plate. */
@@ -29,10 +29,10 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   text: {
-    fontFamily: fontFamily.semibold,
+    fontFamily: Platform.select({ ios: 'Menlo-Bold', android: 'monospace' }),
     fontSize: 12,
     lineHeight: 16,
-    letterSpacing: 0.6,
+    letterSpacing: 0.4,
     color: colors.neutralText,
   },
 });

@@ -71,7 +71,7 @@ export function CarHistoryPanel({ vehicleId, header, onOpenJob }: Props) {
       </View>
       <View style={styles.sectionHead}>
         <Text style={styles.sectionTitle} accessibilityRole="header">
-          JOBS
+          Jobs
         </Text>
         {first ? (
           <Text size="sm" tone="muted">
@@ -176,7 +176,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 13,
     lineHeight: 18,
-    letterSpacing: 0.4,
     color: colors.textMuted,
     fontFamily: fontFamily.semibold,
   },

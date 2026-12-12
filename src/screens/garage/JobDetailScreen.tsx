@@ -132,7 +132,7 @@ export function JobDetailScreen({ navigation, route }: Props) {
           <Stat label="Time" value={formatDuration(totals.minutes)} />
         </View>
 
-        <SectionTitle>{open ? 'PARTS' : 'PARTS ON THIS JOB'}</SectionTitle>
+        <SectionTitle>{open ? 'Parts' : 'Parts on this job'}</SectionTitle>
         {parts.length === 0 ? (
           <Text tone="muted">No parts on this job.</Text>
         ) : (
@@ -153,7 +153,7 @@ export function JobDetailScreen({ navigation, route }: Props) {
 
         {notes.length > 0 ? (
           <>
-            <SectionTitle>NOTES</SectionTitle>
+            <SectionTitle>Notes</SectionTitle>
             {notes.map(note => (
               <View key={note.id} style={styles.note}>
                 <View style={styles.noteHead}>
@@ -175,7 +175,7 @@ export function JobDetailScreen({ navigation, route }: Props) {
 
         {time.length > 0 ? (
           <>
-            <SectionTitle>TIME LOG</SectionTitle>
+            <SectionTitle>Time log</SectionTitle>
             <View style={styles.panel}>
               {time.map((entry, index) => (
                 <View
@@ -272,7 +272,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.semibold,
     fontSize: 13,
     lineHeight: 18,
-    letterSpacing: 0.4,
     color: colors.textMuted,
     paddingLeft: spacing.xs,
     marginTop: spacing.xs,

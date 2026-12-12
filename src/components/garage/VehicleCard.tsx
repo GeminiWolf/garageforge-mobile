@@ -12,6 +12,7 @@ import { Button } from '../common/Button';
 import { ProgressBar } from '../common/ProgressBar';
 import { StatusPill } from '../common/StatusPill';
 import { Text } from '../common/Text';
+import { MakeBadge } from './MakeBadge';
 import { PlateChip } from './PlateChip';
 
 type Props = {
@@ -51,6 +52,7 @@ export function VehicleCard({
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
       <View style={styles.identity}>
+        <MakeBadge vehicle={vehicle} size={44} />
         <View style={styles.body}>
           <Text
             variant="subtitle"

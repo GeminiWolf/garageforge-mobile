@@ -196,12 +196,12 @@ export function PartDetailScreen({ navigation, route }: Props) {
       </View>
 
       <View style={[styles.section, styles.statusSection]}>
-        <Text style={styles.sectionTitle}>STATUS</Text>
+        <Text style={styles.sectionTitle}>Status</Text>
         <StatusStepper value={part.status} onChange={setStatus} />
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>PRIORITY</Text>
+        <Text style={styles.sectionTitle}>Priority</Text>
         <SegmentedControl
           accessibilityLabel="Priority"
           value={part.priority}
@@ -220,7 +220,7 @@ export function PartDetailScreen({ navigation, route }: Props) {
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>COST</Text>
+        <Text style={styles.sectionTitle}>Cost</Text>
         <View style={styles.costRow}>
           <Input
             appearance="outlined"
@@ -269,7 +269,7 @@ export function PartDetailScreen({ navigation, route }: Props) {
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>DETAILS</Text>
+        <Text style={styles.sectionTitle}>Details</Text>
         <Input
           appearance="outlined"
           size="lg"
@@ -392,7 +392,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontFamily: fontFamily.semibold,
     fontSize: 13,
-    letterSpacing: 0.4,
     color: colors.textMuted,
   },
   panel: {

@@ -256,9 +256,7 @@ export function BudgetScreen() {
                 />
               </List.View>
 
-              <Text style={styles.sectionTitle}>
-                PARTS TO BUY · MOST URGENT FIRST
-              </Text>
+              <Text style={styles.sectionTitle}>To buy, most urgent first</Text>
             </View>
           }
           contentContainerStyle={styles.listContent}
@@ -391,7 +389,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontFamily: fontFamily.semibold,
     fontSize: 13,
-    letterSpacing: 0.4,
     color: colors.textMuted,
     paddingHorizontal: 4,
     marginTop: spacing.xs,

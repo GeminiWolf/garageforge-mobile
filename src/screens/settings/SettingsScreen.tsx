@@ -422,8 +422,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     fontFamily: fontFamily.semibold,
     fontSize: 13,
-    letterSpacing: 0.4,
-    textTransform: 'uppercase',
   },
   dangerGroup: {
     marginTop: spacing.md,

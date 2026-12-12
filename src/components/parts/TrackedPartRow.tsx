@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import type { CurrencyCode, TrackedPart } from '../../types';
 import { colors, spacing, tabularNums } from '../../theme';
 import { formatMoney } from '../../utils/formatMoney';
@@ -23,6 +23,8 @@ type Props = {
   divider?: boolean;
 };
 
+const STACK_FONT_SCALE = 1.3;
+
 export function TrackedPartRow({
   part,
   currency,
@@ -35,6 +37,18 @@ export function TrackedPartRow({
   const installed = part.status === 'installed';
   const urgent = part.priority === 'urgent' && !installed;
   const statusLabel = STATUS_LABELS[part.status];
+  // At large text sizes the price moves under the status so the name keeps
+  // the full width.
+  const stacked = useWindowDimensions().fontScale > STACK_FONT_SCALE;
+  const costText = (
+    <Text
+      weight="medium"
+      tone={installed ? 'dim' : price ? 'default' : 'muted'}
+      style={[tabularNums, !stacked && styles.cost]}
+    >
+      {cost}
+    </Text>
+  );
 
   return (
     <Pressable
@@ -83,14 +97,9 @@ export function TrackedPartRow({
             </Text>
           </Text>
         ) : null}
+        {stacked ? costText : null}
       </View>
-      <Text
-        weight="medium"
-        tone={installed ? 'dim' : price ? 'default' : 'muted'}
-        style={[tabularNums, styles.cost]}
-      >
-        {cost}
-      </Text>
+      {stacked ? null : costText}
     </Pressable>
   );
 }

@@ -185,12 +185,14 @@ export function BudgetScreen() {
                     </Text>
                   </View>
                 </View>
-                <Text size="md" tone="muted">
-                  {`Still to buy: ${formatMoney(
-                    totalNeeded,
-                    currency,
-                  )} estimated`}
-                </Text>
+                {totalNeeded > 0 ? (
+                  <Text size="md" tone="muted">
+                    {`Still to buy: ${formatMoney(
+                      totalNeeded,
+                      currency,
+                    )} estimated`}
+                  </Text>
+                ) : null}
                 {isSpendingAlert && !isOverCap ? (
                   <StatusPill
                     tone="warning"

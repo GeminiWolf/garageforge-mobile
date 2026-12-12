@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyState } from '../common/EmptyState';
 import { Fab } from '../common/Fab';
 import { Input } from '../common/Input';
-import { ProgressRing } from '../common/ProgressRing';
+import { ProgressBar } from '../common/ProgressBar';
 import { StatusPill } from '../common/StatusPill';
 import { Text } from '../common/Text';
 import type { GarageStackParamList } from '../../navigation/types';
@@ -127,61 +127,62 @@ export function VehiclePartsWorkspace({
     { value: 'all', label: `All · ${parts.length}` },
   ];
 
+  const progressLabel =
+    openParts.length === 0
+      ? 'All parts installed'
+      : `${installed} of ${parts.length} installed`;
+  // One line of money; amounts that are zero say nothing, so they're left out.
+  const stillToBuy =
+    budgetParts.length === 0
+      ? null
+      : missingEstimates === budgetParts.length
+      ? 'still to buy, not priced'
+      : `${formatMoney(totalNeeded, currency)} still to buy${
+          missingEstimates ? ` (${missingEstimates} not priced)` : ''
+        }`;
+  const moneyParts = [
+    spentOrOrdered > 0
+      ? `${formatMoney(spentOrOrdered, currency)} spent`
+      : null,
+    stillToBuy,
+  ].filter(Boolean);
+  const moneyLine = moneyParts.join(' · ').replace(/^./, c => c.toUpperCase());
+
   const overview =
     parts.length > 0 ? (
       <View style={styles.panel}>
-        <View style={styles.overviewTop}>
-          <ProgressRing done={installed} total={parts.length} />
-          <View style={styles.overviewText}>
-            <Text style={styles.toGo}>
-              {openParts.length === 0
-                ? 'All parts installed'
-                : `${installed} of ${parts.length} installed`}
-            </Text>
-            <View style={styles.pills}>
-              {health.urgentCount ? (
-                <StatusPill
-                  tone="danger"
-                  dot
-                  size="md"
-                  label={`${health.urgentCount} urgent`}
-                />
-              ) : null}
-              {health.orderedCount ? (
-                <StatusPill
-                  tone="warning"
-                  size="md"
-                  label={`${health.orderedCount} awaiting delivery`}
-                />
-              ) : null}
-            </View>
-          </View>
+        <View style={styles.progress}>
+          <Text style={styles.toGo}>{progressLabel}</Text>
+          <ProgressBar
+            value={installed}
+            max={parts.length}
+            accessibilityLabel={progressLabel}
+          />
         </View>
-        <View style={styles.tiles}>
-          <View style={styles.tile}>
-            <Text size="md" tone="muted">
-              Spent
-            </Text>
-            <Text weight="semibold" style={[styles.amount, tabularNums]}>
-              {formatMoney(spentOrOrdered, currency)}
-            </Text>
-          </View>
-          <View style={styles.tile}>
-            <Text size="md" tone="muted">
-              Still to buy
-            </Text>
-            <Text weight="semibold" style={[styles.amount, tabularNums]}>
-              {budgetParts.length && missingEstimates === budgetParts.length
-                ? 'Not estimated'
-                : formatMoney(totalNeeded, currency)}
-            </Text>
-            {missingEstimates && missingEstimates < budgetParts.length ? (
-              <Text size="sm" tone="muted">
-                {missingEstimates} without a price
-              </Text>
+        {health.urgentCount || health.orderedCount ? (
+          <View style={styles.pills}>
+            {health.urgentCount ? (
+              <StatusPill
+                tone="danger"
+                dot
+                size="md"
+                label={`${health.urgentCount} urgent`}
+              />
+            ) : null}
+            {health.orderedCount ? (
+              <StatusPill
+                tone="warning"
+                size="md"
+                label={`${health.orderedCount} awaiting delivery`}
+              />
             ) : null}
           </View>
-        </View>
+        ) : null}
+        {moneyLine ? (
+          <Text size="md" tone="muted" style={tabularNums}>
+            {moneyLine}
+          </Text>
+        ) : null}
       </View>
     ) : null;
 
@@ -353,19 +354,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderSubtle,
   },
-  overviewTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
-  overviewText: { flex: 1, gap: 6 },
+  progress: { gap: spacing.sm },
   toGo: { fontFamily: fontFamily.semibold, fontSize: 20, lineHeight: 26 },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  tiles: { flexDirection: 'row', gap: spacing.sm },
-  tile: {
-    flex: 1,
-    padding: spacing.md,
-    borderRadius: 14,
-    backgroundColor: colors.surfaceSunken,
-    gap: 2,
-  },
-  amount: { fontSize: 18, lineHeight: 24 },
   tools: { gap: 14 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: {

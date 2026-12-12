@@ -2,7 +2,6 @@ import { toDateKey } from '../../utils/vehicleDetails';
 import React, { useEffect, useRef, useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { Check } from 'lucide-react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Button } from '../../components/common/Button';
 import { EmptyState } from '../../components/common/EmptyState';
@@ -54,6 +53,8 @@ export function PartDetailScreen({ navigation, route }: Props) {
   });
   const [savedVisible, setSavedVisible] = useState(false);
   const [datePickerOpen, setDatePickerOpen] = useState(false);
+  /** Where to buy and Notes stay folded away until a part has them or they're asked for. */
+  const [extrasOpen, setExtrasOpen] = useState(false);
   const currency = useGarageStore(s => s.settings.currency);
   const currencySymbol = getCurrencySymbol(currency);
   const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -77,6 +78,7 @@ export function PartDetailScreen({ navigation, route }: Props) {
       paidDate: part.paidAt?.slice(0, 10) ?? '',
       notes: part.notes || '',
     });
+    setExtrasOpen(Boolean(part.source || part.notes));
   }, [part, partId]);
 
   useEffect(() => {
@@ -193,7 +195,7 @@ export function PartDetailScreen({ navigation, route }: Props) {
         ) : null}
       </View>
 
-      <View style={[styles.panel, styles.section]}>
+      <View style={[styles.section, styles.statusSection]}>
         <Text style={styles.sectionTitle}>STATUS</Text>
         <StatusStepper value={part.status} onChange={setStatus} />
       </View>
@@ -283,24 +285,42 @@ export function PartDetailScreen({ navigation, route }: Props) {
           value={draft.partNumber}
           onChangeText={v => updateDraftField('partNumber', v)}
         />
-        <Input
-          appearance="outlined"
-          size="lg"
-          label="Where to buy"
-          placeholder="Optional: shop or link"
-          value={draft.source}
-          onChangeText={v => updateDraftField('source', v)}
-        />
-        <Input
-          appearance="outlined"
-          size="lg"
-          label="Notes"
-          placeholder="Optional"
-          multiline
-          value={draft.notes}
-          onChangeText={v => updateDraftField('notes', v)}
-          inputStyle={styles.notes}
-        />
+        {extrasOpen ? (
+          <>
+            <Input
+              appearance="outlined"
+              size="lg"
+              label="Where to buy"
+              placeholder="Optional: shop or link"
+              value={draft.source}
+              onChangeText={v => updateDraftField('source', v)}
+            />
+            <Input
+              appearance="outlined"
+              size="lg"
+              label="Notes"
+              placeholder="Optional"
+              multiline
+              value={draft.notes}
+              onChangeText={v => updateDraftField('notes', v)}
+              inputStyle={styles.notes}
+            />
+          </>
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setExtrasOpen(true)}
+            hitSlop={spacing.sm}
+            style={({ pressed }) => [
+              styles.extrasLink,
+              pressed && styles.pressed,
+            ]}
+          >
+            <Text weight="semibold" tone="accent">
+              Add where to buy or notes
+            </Text>
+          </Pressable>
+        )}
       </View>
 
       {datePickerOpen && Platform.OS === 'android' ? (
@@ -338,14 +358,6 @@ export function PartDetailScreen({ navigation, route }: Props) {
       </SheetFrame>
 
       <View style={[styles.actions, { marginBottom: bottom + spacing.md }]}>
-        {part.status !== 'installed' ? (
-          <Button
-            label="Mark as installed"
-            size="lg"
-            leftIcon={<Check size={20} color={colors.bg} strokeWidth={2.6} />}
-            onPress={() => setStatus('installed')}
-          />
-        ) : null}
         <Button
           label="Remove from this car"
           variant="danger"
@@ -398,6 +410,12 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   notes: { minHeight: 88, textAlignVertical: 'top' },
+  statusSection: { gap: spacing.md, marginBottom: spacing.xl },
+  extrasLink: {
+    alignSelf: 'flex-start',
+    minHeight: 44,
+    justifyContent: 'center',
+  },
   actions: { gap: spacing.sm, marginTop: spacing.sm },
   pressed: {
     opacity: 0.72,

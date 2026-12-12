@@ -274,10 +274,11 @@ export function VehicleDetailsPanel({ vehicleId, header, onStartJob }: Props) {
               onPress={() => open({ kind: 'mileage' })}
               style={({ pressed }) => [
                 styles.logButton,
+                styles.logButtonQuiet,
                 pressed && styles.pressed,
               ]}
             >
-              <Text weight="semibold" style={styles.logLabel}>
+              <Text weight="semibold">
                 {vehicle.mileage != null ? 'Update mileage' : 'Add mileage'}
               </Text>
             </Pressable>
@@ -306,10 +307,11 @@ export function VehicleDetailsPanel({ vehicleId, header, onStartJob }: Props) {
               }
               style={({ pressed }) => [
                 styles.logButton,
+                styles.logButtonPrimary,
                 pressed && styles.pressed,
               ]}
             >
-              <Text weight="semibold" style={styles.logLabel}>
+              <Text weight="semibold" style={styles.logLabelPrimary}>
                 {openJobId ? 'Log time' : 'Start a job'}
               </Text>
             </Pressable>
@@ -691,7 +693,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  logLabel: { color: colors.onAccentContainer },
+  /** Time is the workshop's main record, so Log time is the filled action. */
+  logButtonPrimary: { backgroundColor: colors.accent },
+  logLabelPrimary: { color: colors.bg },
+  logButtonQuiet: {
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
   section: { gap: spacing.sm },
   sectionHead: {
     flexDirection: 'row',

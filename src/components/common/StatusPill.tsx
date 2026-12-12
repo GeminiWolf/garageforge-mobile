@@ -72,8 +72,8 @@ const styles = StyleSheet.create({
     gap: 6,
     borderRadius: 999,
   },
-  sm: { height: 22, paddingHorizontal: 8 },
-  md: { height: 28, paddingHorizontal: 10 },
+  sm: { minHeight: 22, paddingHorizontal: 8, paddingVertical: 3 },
+  md: { minHeight: 28, paddingHorizontal: 10, paddingVertical: 4 },
   dot: { width: 6, height: 6, borderRadius: 3 },
   label: {
     fontFamily: fontFamily.medium,

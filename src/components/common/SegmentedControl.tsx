@@ -46,7 +46,8 @@ export function SegmentedControl<T extends string>({
             ]}
           >
             <Text
-              numberOfLines={1}
+              numberOfLines={2}
+              maxFontSizeMultiplier={1.4}
               style={[
                 styles.label,
                 selected && styles.labelSelected,
@@ -81,10 +82,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 8,
+    paddingVertical: 4,
   },
   label: {
     fontFamily: fontFamily.regular,
     fontSize: 15,
+    textAlign: 'center',
     color: colors.neutralText,
   },
   labelSelected: { fontFamily: fontFamily.semibold, color: colors.text },

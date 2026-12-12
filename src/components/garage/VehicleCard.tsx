@@ -66,7 +66,7 @@ export function VehicleCard({
             <Text
               size="md"
               tone="muted"
-              numberOfLines={1}
+              numberOfLines={2}
               style={styles.shrink}
             >
               {carSubtitle(vehicle)}

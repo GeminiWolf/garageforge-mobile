@@ -103,6 +103,11 @@ export function getTextDecorationLine(
   return undefined;
 }
 
+/** Headings are already big, so they grow less with the system text size. */
+const LARGE_TEXT = 24;
+const LARGE_TEXT_MAX_SCALE = 1.4;
+const BODY_TEXT_MAX_SCALE = 2;
+
 export function Text({
   variant = 'body',
   size,
@@ -125,6 +130,9 @@ export function Text({
 
   return (
     <RNText
+      maxFontSizeMultiplier={
+        fontSize >= LARGE_TEXT ? LARGE_TEXT_MAX_SCALE : BODY_TEXT_MAX_SCALE
+      }
       {...rest}
       style={[
         typography[variant],

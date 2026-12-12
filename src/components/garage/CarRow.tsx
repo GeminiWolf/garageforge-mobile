@@ -45,7 +45,7 @@ export function CarRow({
           <Text weight="medium" numberOfLines={1}>
             {title}
           </Text>
-          <Text size="sm" tone="muted" numberOfLines={1}>
+          <Text size="sm" tone="muted" numberOfLines={2}>
             {subtitle}
           </Text>
         </View>

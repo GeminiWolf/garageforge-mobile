@@ -20,7 +20,8 @@ export function PlateChip({ plate }: { plate: string }) {
 
 const styles = StyleSheet.create({
   plate: {
-    height: 22,
+    minHeight: 22,
+    paddingVertical: 2,
     paddingHorizontal: 7,
     borderRadius: 6,
     borderWidth: 1,

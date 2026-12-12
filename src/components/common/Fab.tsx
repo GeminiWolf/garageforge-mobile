@@ -36,7 +36,9 @@ export function Fab({
       ]}
     >
       <Plus size={22} color={colors.bg} strokeWidth={2.4} />
-      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.label} maxFontSizeMultiplier={1.3}>
+        {label}
+      </Text>
     </Pressable>
   );
 }

@@ -74,7 +74,7 @@ export default function ApiConnectionScreen() {
         contentContainerStyle={styles.contentContainer}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.statusRow}>
+        <View style={styles.statusRow} accessibilityLiveRegion="polite">
           <Text tone="muted">Catalogue connection</Text>
           {probe === 'checking' ? (
             <ActivityIndicator size="small" color={colors.accent} />

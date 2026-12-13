@@ -188,11 +188,13 @@ export function PartDetailScreen({ navigation, route }: Props) {
         <Text size="md" tone="muted">
           {part.category || 'Part'}
         </Text>
-        {savedVisible ? (
-          <Text size="md" tone="accent" weight="semibold">
-            Saved
-          </Text>
-        ) : null}
+        <View accessibilityLiveRegion="polite">
+          {savedVisible ? (
+            <Text size="md" tone="accent" weight="semibold">
+              Saved
+            </Text>
+          ) : null}
+        </View>
       </View>
 
       <View style={[styles.section, styles.statusSection]}>

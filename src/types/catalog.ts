@@ -30,6 +30,13 @@ export type YearOption = {
   name: string;
 } & ModelYear;
 
+/** How far the catalogue vouches for a row; see utils/catalogProvenance. */
+export type CatalogConfidence =
+  | 'estimated'
+  | 'verified'
+  | 'unverified'
+  | 'unknown';
+
 export type VehicleVariant = {
   id: number;
   model_id: number;
@@ -45,12 +52,16 @@ export type VehicleVariant = {
   source: string;
   source_vehicle_id: null;
   is_verified: boolean;
+  catalog_confidence?: CatalogConfidence;
+  independently_verified?: boolean;
   created_at: Date;
 };
 
 export type VariantOption = {
   id: string;
   name: string;
+  catalogConfidence: CatalogConfidence;
+  independentlyVerified: boolean;
 } & Omit<VehicleVariant, 'id'>;
 
 export type PartCategory = {

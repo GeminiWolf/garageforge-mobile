@@ -8,12 +8,15 @@ import {
   View,
 } from 'react-native';
 import { colors, fontFamily, spacing, typography } from '../../theme';
+import { getListItemAccessibilityLabel } from './listHelpers';
 import { SkeletonList } from './Skeleton';
 import { SheetFrame } from './SheetFrame';
 
 export type SearchableOption = {
   key: string;
   label: string;
+  /** Secondary line under the label, e.g. catalogue provenance. */
+  detail?: string;
 };
 
 type Props = {
@@ -74,7 +77,10 @@ export function SearchableBottomSheet({
         style={styles.option}
         onPress={() => selectOption(item)}
         accessibilityRole="button"
-        accessibilityLabel={item.label}
+        accessibilityLabel={getListItemAccessibilityLabel(
+          item.label,
+          item.detail,
+        )}
         accessibilityState={{ selected }}
       >
         <Text
@@ -82,6 +88,9 @@ export function SearchableBottomSheet({
         >
           {item.label}
         </Text>
+        {item.detail ? (
+          <Text style={styles.optionDetail}>{item.detail}</Text>
+        ) : null}
       </Pressable>
     );
   };
@@ -164,5 +173,10 @@ const styles = StyleSheet.create({
   },
   optionTextSelected: {
     fontFamily: fontFamily.semibold,
+  },
+  optionDetail: {
+    ...typography.caption,
+    color: colors.textMuted,
+    marginTop: 2,
   },
 });

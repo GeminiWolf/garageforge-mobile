@@ -209,7 +209,11 @@ export function AddPartScreen({ navigation, route }: Props) {
             keyboardShouldPersistTaps="handled"
           >
             {error && error !== SAVE_VALIDATION_ERROR ? (
-              <View style={styles.errorRow}>
+              <View
+                style={styles.errorRow}
+                accessibilityLiveRegion="assertive"
+                accessibilityRole="alert"
+              >
                 <Text variant="caption" tone="danger" style={styles.error}>
                   {error}
                 </Text>

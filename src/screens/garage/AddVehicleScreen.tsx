@@ -37,6 +37,7 @@ import {
   typography,
 } from '../../theme';
 import { Check, ChevronRight } from 'lucide-react-native';
+import { getCatalogProvenanceLabel } from '../../utils/catalogProvenance';
 import { parseVehicleYear } from '../../utils/parseVehicleYear';
 
 type Props = NativeStackScreenProps<GarageStackParamList, 'AddVehicle'>;
@@ -211,7 +212,14 @@ export function AddVehicleScreen({ navigation }: Props) {
     [modelYears],
   );
   const variantOptions = useMemo(
-    () => variants.map(v => ({ key: v.id, label: v.name })),
+    () =>
+      variants.map(v => {
+        const detail = getCatalogProvenanceLabel({
+          confidence: v.catalogConfidence,
+          independentlyVerified: v.independentlyVerified,
+        });
+        return { key: v.id, label: v.name, ...(detail ? { detail } : {}) };
+      }),
     [variants],
   );
 
@@ -526,6 +534,12 @@ export function AddVehicleScreen({ navigation }: Props) {
                     ? 'Pick a year first'
                     : loadingVariants
                     ? 'Loading variants…'
+                    : selectedVariant
+                    ? getCatalogProvenanceLabel({
+                        confidence: selectedVariant.catalogConfidence,
+                        independentlyVerified:
+                          selectedVariant.independentlyVerified,
+                      }) ?? undefined
                     : undefined
                 }
                 disabled={!selectedModelYear}

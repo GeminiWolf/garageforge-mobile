@@ -20,6 +20,7 @@ export type {
 } from './garage';
 
 export type {
+  CatalogConfidence,
   CatalogPart,
   CatalogPartOption,
   Make,

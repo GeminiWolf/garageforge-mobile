@@ -13,7 +13,7 @@ import type {
   VariantOption,
   VehicleVariant,
   YearOption,
-} from '../types';
+} from '../types/catalog';
 import { resolveCatalogProvenance } from '../utils/catalogProvenance';
 import type { GarageExportPayload } from '../utils/garageExport';
 import {
@@ -22,17 +22,38 @@ import {
   parseContentDispositionFilename,
 } from '../utils/garageExport';
 
+export const OFFLINE_MESSAGE =
+  'You’re offline. Check your connection and try again.';
+
 export class ApiError extends Error {
   status?: number;
+  /** True when the request never reached the server (no connection). */
+  offline: boolean;
 
-  constructor(message: string, status?: number) {
+  constructor(message: string, status?: number, offline = false) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    this.offline = offline;
   }
 }
 
+/** A message people can act on, for a failed response with no usable body. */
+export function fallbackErrorMessage(status: number): string {
+  return status >= 500
+    ? 'Something went wrong on our side. Try again in a moment.'
+    : `Something went wrong (${status}). Try again.`;
+}
+
 const API_VERSION = 'v1';
+
+/**
+ * The app authenticates with a bearer token only. Native networking would
+ * otherwise store the session cookie the server also sets and send it back;
+ * a stale cookie without an Origin header makes the auth server reject
+ * sign-in as cross-site ("Missing or null Origin").
+ */
+export const NO_COOKIES = 'omit' as const;
 
 export function mapMake(raw: Make): MakeOption {
   return { ...raw, id: String(raw.id), name: raw.name };
@@ -75,6 +96,16 @@ export function mapVariant(raw: VehicleVariant): VariantOption {
 }
 
 let apiBearerToken = '';
+/** Session token of the signed-in account; takes precedence when set. */
+let sessionToken = '';
+
+export function setSessionToken(token: string | null): void {
+  sessionToken = token ?? '';
+}
+
+export function getSessionToken(): string {
+  return sessionToken;
+}
 
 export function normalizeBearerToken(token: string): string {
   const trimmed = token.trim();
@@ -94,7 +125,7 @@ export function getApiBearerToken(): string {
 
 export function buildRequestHeaders(
   init?: RequestInit,
-  token: string = apiBearerToken,
+  token: string = sessionToken || apiBearerToken,
 ): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: 'application/json',
@@ -114,24 +145,33 @@ export function buildRequestHeaders(
   return headers;
 }
 
-async function request<T>(
+export async function request<T>(
   baseUrl: string,
   path: string,
   init?: RequestInit,
+  timeoutMs?: number,
 ): Promise<T> {
   const url = `${baseUrl.replace(/\/$/, '')}${path}`;
   let response: Response;
+  const controller = timeoutMs ? new AbortController() : undefined;
+  const timeout = controller
+    ? setTimeout(() => controller.abort(), timeoutMs)
+    : undefined;
   try {
     response = await fetch(url, {
       ...init,
+      credentials: NO_COOKIES,
       headers: buildRequestHeaders(init),
+      ...(controller ? { signal: controller.signal } : {}),
     });
   } catch {
-    throw new ApiError('Unable to reach API. Check the base URL and network.');
+    throw new ApiError(OFFLINE_MESSAGE, undefined, true);
+  } finally {
+    if (timeout) clearTimeout(timeout);
   }
 
   if (!response.ok) {
-    let message = `Request failed (${response.status})`;
+    let message = fallbackErrorMessage(response.status);
     try {
       const body = await response.json();
       if (body?.message) {
@@ -147,6 +187,9 @@ async function request<T>(
     throw new ApiError(message, response.status);
   }
 
+  if (response.status === 204) {
+    return undefined as T;
+  }
   return response.json() as Promise<T>;
 }
 
@@ -191,15 +234,6 @@ export async function getVariants(
   modelId: string,
   year: string,
 ): Promise<VariantOption[]> {
-  console.log(
-    'getVariants',
-    baseUrl,
-    modelId,
-    year,
-    `/api/${API_VERSION}/vehicles/models/${modelId}/variants?year=${encodeURIComponent(
-      year,
-    )}`,
-  );
   const rows = await request<VehicleVariant[]>(
     baseUrl,
     `/api/${API_VERSION}/vehicles/models/${modelId}/variants?year=${encodeURIComponent(
@@ -215,7 +249,12 @@ export async function getCategories(
 ): Promise<PartCategoryOption[]> {
   const qs =
     parentId != null ? `?parent_id=${encodeURIComponent(parentId)}` : '';
-  const rows = await request<PartCategory[]>(baseUrl, `/categories${qs}`);
+  const rows = await request<PartCategory[]>(
+    baseUrl,
+    `/categories${qs}`,
+    undefined,
+    10000,
+  );
   return rows.map(mapCategory);
 }
 
@@ -244,11 +283,11 @@ export async function probeApiHealth(
     if (token) {
       headers.Authorization = `Bearer ${token}`;
     }
-    const response = await fetch(url, { headers });
+    const response = await fetch(url, { headers, credentials: NO_COOKIES });
     if (!response.ok) {
       return false;
     }
-    const result = (await response.json()) as {ok?: boolean};
+    const result = (await response.json()) as { ok?: boolean };
     return result.ok === true;
   } catch {
     return false;
@@ -279,15 +318,16 @@ export async function exportVehiclePdf(
   try {
     response = await fetch(url, {
       method: 'POST',
+      credentials: NO_COOKIES,
       headers,
       body,
     });
   } catch {
-    throw new ApiError('Unable to reach API. Check the base URL and network.');
+    throw new ApiError(OFFLINE_MESSAGE, undefined, true);
   }
 
   if (!response.ok) {
-    let message = `Request failed (${response.status})`;
+    let message = fallbackErrorMessage(response.status);
     try {
       const errorBody = await response.json();
       if (errorBody?.message) {

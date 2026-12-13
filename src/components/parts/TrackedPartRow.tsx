@@ -1,126 +1,124 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import type { CurrencyCode, TrackedPart } from '../../types';
+import { colors, spacing, tabularNums } from '../../theme';
 import { formatMoney } from '../../utils/formatMoney';
-import { colors, radius, spacing, typography } from '../../theme';
-import { Checkbox } from '../common/Checkbox';
+import { partPrice } from '../../utils/partEstimate';
+import {
+  PRIORITY_LABELS,
+  STATUS_LABELS,
+  statusTone,
+} from '../../utils/partStatus';
+import { StatusPill } from '../common/StatusPill';
 import { Text } from '../common/Text';
-import { PriorityBadge } from './PriorityBadge';
-import { StatusBadge } from './StatusBadge';
+import { StatusAdvanceButton } from './StatusAdvanceButton';
 
 type Props = {
   part: TrackedPart;
   currency: CurrencyCode;
   onPress: () => void;
-  checkbox?: boolean;
-  checked?: boolean;
-  onCheckedChange?: (checked: boolean) => void;
+  /** Shows the step control at the start of the row; tapping it moves the part on a step. */
+  onAdvance?: () => void;
+  /** Thin line under the row (off for the last row in a panel). */
+  divider?: boolean;
 };
+
+const STACK_FONT_SCALE = 1.3;
 
 export function TrackedPartRow({
   part,
   currency,
   onPress,
-  checkbox = false,
-  checked = false,
-  onCheckedChange,
+  onAdvance,
+  divider = true,
 }: Props) {
-  const cost = formatMoney(part.estimatedCost, currency);
-  const levelCategory =
-    part.category.split(' › ').at(-1)?.trim() || part.category;
+  const price = partPrice(part);
+  const cost = price ? formatMoney(price.amount, currency) : 'No price';
+  const installed = part.status === 'installed';
+  const urgent = part.priority === 'urgent' && !installed;
+  const statusLabel = STATUS_LABELS[part.status];
+  // At large text sizes the price moves under the status so the name keeps
+  // the full width.
+  const stacked = useWindowDimensions().fontScale > STACK_FONT_SCALE;
+  const costText = (
+    <Text
+      weight="medium"
+      tone={installed ? 'dim' : price ? 'default' : 'muted'}
+      style={[tabularNums, !stacked && styles.cost]}
+    >
+      {cost}
+    </Text>
+  );
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${part.name}, part number ${part.partNumber}, ${part.priority} priority, ${part.status}, estimated ${cost}`}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      accessibilityLabel={[
+        part.name,
+        part.partNumber ? `part number ${part.partNumber}` : null,
+        `${PRIORITY_LABELS[part.priority]} priority`,
+        statusLabel,
+        price ? `${price.paid ? 'paid' : 'estimated'} ${cost}` : 'no price yet',
+      ]
+        .filter(Boolean)
+        .join(', ')}
+      style={({ pressed }) => [
+        styles.row,
+        divider && styles.divider,
+        pressed && styles.pressed,
+      ]}
     >
+      {onAdvance ? (
+        <StatusAdvanceButton
+          partName={part.name}
+          status={part.status}
+          onAdvance={onAdvance}
+        />
+      ) : null}
       <View style={styles.body}>
-        {checkbox ? (
-          <View style={styles.checkbox}>
-            <Checkbox
-              checked={checked}
-              onChange={onCheckedChange}
-              accessibilityLabel={`Select ${part.name}`}
-            />
-          </View>
-        ) : null}
-        <View style={styles.gap}>
-          <View style={styles.row}>
-            <PriorityBadge priority={part.priority} />
-            <Text tone="dim">{levelCategory}</Text>
-          </View>
-          <Text size="lg" weight="semibold">
-            {part.name}
-          </Text>
+        <Text
+          weight="medium"
+          strike={installed}
+          tone={installed ? 'dim' : 'default'}
+          style={styles.name}
+        >
+          {part.name}
+        </Text>
+        <View style={styles.pills}>
+          {urgent ? <StatusPill tone="danger" label="Urgent" /> : null}
+          <StatusPill tone={statusTone(part.status)} label={statusLabel} />
         </View>
+        {part.partNumber ? (
+          <Text size="md" tone="muted" numberOfLines={1}>
+            Part no.{' '}
+            <Text mono size="md" tone="muted">
+              {part.partNumber}
+            </Text>
+          </Text>
+        ) : null}
+        {stacked ? costText : null}
       </View>
-      <View style={styles.right}>
-        <Text style={styles.cost}>{cost}</Text>
-        <StatusBadge status={part.status} />
-      </View>
+      {stacked ? null : costText}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   row: {
+    minHeight: 64,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: 14,
+    paddingVertical: 14,
   },
-  spaceBetween: {
-    justifyContent: 'space-between',
+  divider: {
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borderSubtle,
   },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    padding: spacing.md,
-    marginBottom: spacing.sm,
-  },
-  pressed: {
-    opacity: 0.9,
-  },
-  checkbox: {
-    marginRight: spacing.md,
-  },
-  gap: {
-    gap: spacing.sm,
-  },
-  body: {
-    flex: 1,
-    marginRight: spacing.sm,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  name: {
-    ...typography.subtitle,
-    color: colors.text,
-  },
-  number: {
-    ...typography.mono,
-    color: colors.textMuted,
-    marginTop: 2,
-  },
-  badges: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    marginTop: spacing.sm,
-  },
-  right: {
-    alignItems: 'flex-end',
-    gap: spacing.sm,
-  },
-  cost: {
-    ...typography.caption,
-    color: colors.accent,
-    fontVariant: ['tabular-nums'],
-  },
+  pressed: { opacity: 0.72 },
+  body: { flex: 1, minWidth: 0, gap: 6 },
+  name: { fontSize: 16, lineHeight: 22 },
+  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  cost: { maxWidth: 110, textAlign: 'right', marginLeft: spacing.xs },
 });

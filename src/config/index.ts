@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
-import type { AppSettings } from '../types';
+import type { AppSettings } from '../types/garage';
+import { getBudgetPeriodKey } from '../utils/budgetStatus';
 
 export const STORAGE_KEY = 'garageforge.v1';
 
@@ -9,9 +10,11 @@ export const BASE_URL_OBJ = {
   localIOS: 'http://localhost:3000',
 };
 
-/** Host docs/privacy-policy.md and set this to the live HTTPS URL before store submission. */
-export const PRIVACY_POLICY_URL =
-  'https://example.com/garage-forge-privacy-policy';
+export const WEBSITE_URL = 'https://garage-forge-web-production.up.railway.app';
+
+/** Shared privacy policy for the mobile app and website. */
+export const PRIVACY_POLICY_URL = `${WEBSITE_URL}/privacy-policy`;
+export const RESET_PASSWORD_URL = `${WEBSITE_URL}/app/reset-password`;
 
 export function getDefaultApiBaseUrl(): string {
   if (!__DEV__) {
@@ -23,27 +26,18 @@ export function getDefaultApiBaseUrl(): string {
     : BASE_URL_OBJ.localIOS;
 }
 
-function currentBudgetPeriodKey(date = new Date()): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  return `${year}-${month}`;
-}
-
 export function getDefaultSettings(): AppSettings {
   return {
     currency: 'ZAR',
     units: 'metric',
-    monthlyBudget: 20000,
+    monthlyBudget: 0,
     budgetRollover: false,
     budgetCarryOver: 0,
-    budgetPeriodKey: currentBudgetPeriodKey(),
+    budgetPeriodKey: getBudgetPeriodKey(),
     budgetPeriodCommittedBaseline: 0,
     spendingAlertThreshold: 80,
     region: 'AF',
     apiBaseUrl: getDefaultApiBaseUrl(),
     apiBearerToken: '',
-    notificationsEnabled: false,
   };
 }
-
-export const YEAR_RANGE = { min: 2010, max: 2026 };

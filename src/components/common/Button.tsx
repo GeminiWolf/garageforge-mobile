@@ -1,4 +1,4 @@
-import React, {ReactNode} from 'react';
+import React, { ReactNode } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -7,8 +7,12 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import {colors, radius as themeRadius, spacing, typography} from '../../theme';
-import {withOpacity} from '../../utils/withOpacity';
+import {
+  colors,
+  radius as themeRadius,
+  spacing,
+  typography,
+} from '../../theme';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost';
 type Size = 'sm' | 'md' | 'lg';
@@ -25,6 +29,7 @@ type Props = {
   disabled?: boolean;
   loading?: boolean;
   style?: ViewStyle;
+  testID?: string;
 };
 
 const RADIUS_VALUES: Record<Radius, number> = {
@@ -36,9 +41,9 @@ const RADIUS_VALUES: Record<Radius, number> = {
 };
 
 const DEFAULT_RADIUS: Record<Size, Radius> = {
-  sm: 'sm',
+  sm: 'full',
   md: 'md',
-  lg: 'md',
+  lg: 'lg',
 };
 
 export function Button({
@@ -52,26 +57,32 @@ export function Button({
   disabled,
   loading,
   style,
+  testID,
 }: Props) {
   const isDisabled = disabled || loading;
   const spinnerColor =
-    variant === 'secondary' || variant === 'ghost' ? colors.accent : colors.white;
+    variant === 'secondary' || variant === 'ghost'
+      ? colors.accent
+      : colors.white;
   const borderRadius = RADIUS_VALUES[radius ?? DEFAULT_RADIUS[size]];
 
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       onPress={onPress}
       disabled={isDisabled}
-      style={({pressed}) => [
+      style={({ pressed }) => [
         styles.base,
         styles[variant],
         sizeStyles[size],
-        {borderRadius},
+        { borderRadius },
         pressed && !isDisabled && styles.pressed,
-        isDisabled && styles.disabled,
+        isDisabled &&
+          (variant === 'primary' ? styles.disabledPrimary : styles.disabled),
         style,
-      ]}>
+      ]}
+    >
       {loading ? (
         <ActivityIndicator color={spinnerColor} />
       ) : (
@@ -84,7 +95,9 @@ export function Button({
               (variant === 'secondary' || variant === 'ghost') &&
                 styles.labelDark,
               variant === 'danger' && styles.labelDanger,
-            ]}>
+              isDisabled && variant === 'primary' && styles.labelDisabled,
+            ]}
+          >
             {label}
           </Text>
           {rightIcon}
@@ -96,22 +109,22 @@ export function Button({
 
 const sizeStyles = StyleSheet.create({
   sm: {
-    minHeight: 32,
-    paddingHorizontal: spacing.md,
+    minHeight: 36,
+    paddingHorizontal: spacing.md + 2,
   },
   md: {
     minHeight: 44,
     paddingHorizontal: spacing.lg,
   },
   lg: {
-    minHeight: 52,
+    minHeight: 56,
     paddingHorizontal: spacing.xl,
   },
 });
 
 const labelSizeStyles = StyleSheet.create({
   sm: {
-    fontSize: 12,
+    fontSize: 14,
   },
   md: {
     fontSize: 15,
@@ -135,23 +148,30 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
   },
   secondary: {
-    backgroundColor: colors.surface,
+    backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderStrong,
   },
   danger: {
-    backgroundColor: withOpacity(colors.danger, 0.15),
-    borderWidth: 1,
+    backgroundColor: 'transparent',
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.danger,
   },
   ghost: {
     backgroundColor: 'transparent',
   },
   pressed: {
-    opacity: 0.85,
+    opacity: 0.72,
   },
   disabled: {
     opacity: 0.45,
+  },
+  // A greyed-out button, not a muddy green one.
+  disabledPrimary: {
+    backgroundColor: colors.neutralSoft,
+  },
+  labelDisabled: {
+    color: colors.textDim,
   },
   label: {
     ...typography.subtitle,
@@ -161,6 +181,6 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   labelDanger: {
-    color: colors.dangerText,
+    color: colors.danger,
   },
 });

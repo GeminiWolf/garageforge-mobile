@@ -1,11 +1,15 @@
 {
   "name": "garageforge",
-  "version": "1.1.0",
+  "version": "2.1.0",
   "private": true,
   "scripts": {
     "android": "react-native run-android",
-    "ios": "react-native run-ios",
+    "ios": "node scripts/run-ios.js",
     "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"{src,__tests__,scripts}/**/*.{js,ts,tsx}\" \"*.{js,ts,tsx}\"",
+    "format:check": "prettier --check \"{src,__tests__,scripts}/**/*.{js,ts,tsx}\" \"*.{js,ts,tsx}\"",
+    "typecheck": "tsc --noEmit",
     "start": "react-native start",
     "test": "jest",
     "version:patch": "node scripts/bump-version.js patch",
@@ -18,10 +22,12 @@
     "build:android:apk": "cd android && ./gradlew assembleRelease",
     "build:android:aab": "cd android && ./gradlew bundleRelease",
     "build:ios": "xcodebuild -workspace ios/garageforge.xcworkspace -scheme garageforge -configuration Release -sdk iphoneos -archivePath build/GarageForge.xcarchive archive",
-    "clean:android": "cd android && ./gradlew clean"
+    "clean:android": "cd android && ./gradlew clean",
+    "test:ios": "xcodebuild -workspace ios/garageforge.xcworkspace -scheme GarageForgeUITests -derivedDataPath ios/build -parallel-testing-enabled NO test"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^3.1.1",
+    "@react-native-community/datetimepicker": "9.2.2",
     "@react-native/new-app-screen": "0.86.0",
     "@react-navigation/bottom-tabs": "^7.18.11",
     "@react-navigation/elements": "^2.9.33",
@@ -31,6 +37,7 @@
     "react": "19.2.3",
     "react-native": "0.86.0",
     "react-native-blob-util": "^0.24.10",
+    "react-native-keychain": "11.0.0",
     "react-native-safe-area-context": "^5.8.0",
     "react-native-screens": "^4.26.2",
     "react-native-share": "^12.3.1",

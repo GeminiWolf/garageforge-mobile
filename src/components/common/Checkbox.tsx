@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Check } from 'lucide-react-native';
-import { colors, radius, spacing } from '../../theme';
+import { colors } from '../../theme';
 
 type Props = {
   checked?: boolean;
@@ -15,7 +15,7 @@ export function Checkbox({
   checked = false,
   onChange,
   disabled = false,
-  size = 20,
+  size = 24,
   accessibilityLabel = 'Checkbox',
 }: Props) {
   return (
@@ -29,13 +29,14 @@ export function Checkbox({
       accessibilityRole="checkbox"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ checked, disabled }}
-      hitSlop={spacing.sm}
+      // 24px box, 48px touch area (Android's minimum).
+      hitSlop={12}
       style={({ pressed }) => [
         styles.box,
         {
           width: size,
           height: size,
-          borderRadius: Math.max(radius.sm - 2, 4),
+          borderRadius: Math.round(size / 3),
         },
         checked && styles.checked,
         disabled && styles.disabled,
@@ -43,7 +44,11 @@ export function Checkbox({
       ]}
     >
       {checked ? (
-        <Check size={Math.round(size * 0.7)} color={colors.bg} strokeWidth={3} />
+        <Check
+          size={Math.round(size * 0.7)}
+          color={colors.bg}
+          strokeWidth={3}
+        />
       ) : (
         <View />
       )}
@@ -55,8 +60,8 @@ const styles = StyleSheet.create({
   box: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: colors.border,
+    borderWidth: 2,
+    borderColor: '#5C635B',
     backgroundColor: 'transparent',
   },
   checked: {

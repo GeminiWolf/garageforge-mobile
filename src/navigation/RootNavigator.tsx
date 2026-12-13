@@ -1,4 +1,6 @@
 import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -7,30 +9,61 @@ import { Car, Settings as SettingsIcon, Wallet } from 'lucide-react-native';
 import type { GarageStackParamList, RootTabParamList } from './types';
 import {
   AboutScreen,
+  AccountScreen,
+  WelcomeScreen,
   AddPartScreen,
   AddVehicleScreen,
   ApiConnectionScreen,
-  BudgetCarScreen,
   BudgetScreen,
   CarDashboardScreen,
-  DataAndStorageScreen,
   ExportScreen,
-  FindPartScreen,
+  FindCarScreen,
+  JobDetailScreen,
+  StartJobScreen,
   GarageHomeScreen,
   LicensesScreen,
   PartDetailScreen,
-  PartsChecklistScreen,
-  PartsTrackerScreen,
   SettingsScreen,
 } from '../screens';
 import { colors, fontFamily } from '../theme';
 import Header from './components/Header';
-import { CarDashboardHeaderRight } from './components/CarDashboardHeaderRight';
-import { PartsChecklistHeaderRight } from './components/PartsChecklistHeaderRight';
-import { PartsChecklistHeaderTitle } from './components/PartsChecklistHeaderTitle';
+import { StackHeader } from './components/AppHeader';
+import { AddPartTitle } from './components/AddPartTitle';
+import { PartHeaderTitle } from './components/PartHeaderTitle';
+import { VehicleHeaderTitle } from './components/VehicleHeaderTitle';
+import { VehicleOptionsHeaderRight } from './components/VehicleOptionsHeaderRight';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useAutoSync } from '../hooks/useAutoSync';
 
 const Tab = createBottomTabNavigator<RootTabParamList>();
 const GarageStack = createNativeStackNavigator<GarageStackParamList>();
+
+function vehicleHeaderOptions(
+  navigation: NativeStackNavigationProp<GarageStackParamList>,
+  vehicleId: string,
+) {
+  return {
+    headerTitle: () => <VehicleHeaderTitle vehicleId={vehicleId} />,
+    headerRight: () => (
+      <VehicleOptionsHeaderRight
+        navigation={navigation}
+        vehicleId={vehicleId}
+      />
+    ),
+  };
+}
+
+function addPartHeaderOptions(vehicleId: string) {
+  return {
+    headerTitle: () => <AddPartTitle vehicleId={vehicleId} />,
+  };
+}
+
+function partDetailHeaderOptions(partId: string) {
+  return {
+    headerTitle: () => <PartHeaderTitle partId={partId} />,
+  };
+}
 
 const renderTabHeader = (props: React.ComponentProps<typeof Header>) => (
   <Header {...props} />
@@ -38,17 +71,41 @@ const renderTabHeader = (props: React.ComponentProps<typeof Header>) => (
 
 type TabIconProps = { color: string; size: number; focused?: boolean };
 
-function GarageTabIcon({ color, size }: TabIconProps) {
-  return <Car color={color} size={size} />;
+/** Android-style tab icon: the active tab sits in a soft green pill. */
+function TabIcon({
+  Icon,
+  focused,
+  color,
+}: TabIconProps & { Icon: typeof Car }) {
+  return (
+    <View style={[tabStyles.pill, focused && tabStyles.pillActive]}>
+      <Icon color={focused ? colors.accent : color} size={22} />
+    </View>
+  );
 }
 
-function BudgetTabIcon({ color, size }: TabIconProps) {
-  return <Wallet color={color} size={size} />;
+function GarageTabIcon(props: TabIconProps) {
+  return <TabIcon {...props} Icon={Car} />;
 }
 
-function SettingsTabIcon({ color, size }: TabIconProps) {
-  return <SettingsIcon color={color} size={size} />;
+function BudgetTabIcon(props: TabIconProps) {
+  return <TabIcon {...props} Icon={Wallet} />;
 }
+
+function SettingsTabIcon(props: TabIconProps) {
+  return <TabIcon {...props} Icon={SettingsIcon} />;
+}
+
+const tabStyles = StyleSheet.create({
+  pill: {
+    width: 64,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pillActive: { backgroundColor: colors.accentContainer },
+});
 
 const navTheme = {
   ...DefaultTheme,
@@ -63,16 +120,26 @@ const navTheme = {
 };
 
 function MainTabs() {
+  const { bottom } = useSafeAreaInsets();
   return (
     <Tab.Navigator
       screenOptions={{
         header: renderTabHeader,
         tabBarStyle: {
-          backgroundColor: colors.bg,
+          backgroundColor: colors.surfaceSunken,
           borderTopColor: colors.borderSubtle,
+          borderTopWidth: StyleSheet.hairlineWidth,
+          height: 72 + bottom,
+          paddingTop: 10,
+          paddingBottom: bottom + 8,
         },
-        tabBarActiveTintColor: colors.accent,
-        tabBarInactiveTintColor: colors.textDim,
+        tabBarActiveTintColor: colors.text,
+        tabBarInactiveTintColor: colors.textMuted,
+        tabBarLabelStyle: {
+          fontFamily: fontFamily.semibold,
+          fontSize: 12,
+          marginTop: 4,
+        },
       }}
     >
       <Tab.Screen
@@ -88,9 +155,6 @@ function MainTabs() {
         component={BudgetScreen}
         options={{
           title: 'Budget',
-          headerShown: true,
-          headerStyle: { backgroundColor: colors.surface },
-          headerTintColor: colors.text,
           tabBarIcon: BudgetTabIcon,
         }}
       />
@@ -99,9 +163,6 @@ function MainTabs() {
         component={SettingsScreen}
         options={{
           title: 'Settings',
-          headerShown: true,
-          headerStyle: { backgroundColor: colors.surface },
-          headerTintColor: colors.text,
           tabBarIcon: SettingsTabIcon,
         }}
       />
@@ -110,15 +171,13 @@ function MainTabs() {
 }
 
 export function RootNavigator() {
+  useAutoSync();
   return (
     <NavigationContainer theme={navTheme}>
       <GarageStack.Navigator
         screenOptions={{
-          headerStyle: { backgroundColor: colors.surface },
-          headerTintColor: colors.text,
-          headerTitleStyle: { fontFamily: fontFamily.bold },
+          header: StackHeader,
           contentStyle: { backgroundColor: colors.bg },
-          headerBackButtonDisplayMode: 'minimal',
         }}
       >
         <GarageStack.Screen
@@ -127,62 +186,48 @@ export function RootNavigator() {
           options={{ title: 'Garage', headerShown: false }}
         />
         <GarageStack.Screen
+          name="Welcome"
+          component={WelcomeScreen}
+          options={{ headerShown: false, presentation: 'fullScreenModal' }}
+        />
+        <GarageStack.Screen
           name="AddVehicle"
           component={AddVehicleScreen}
           options={{
-            title: 'Add vehicle',
+            title: 'Add a new car',
           }}
+        />
+        <GarageStack.Screen
+          name="FindCar"
+          component={FindCarScreen}
+          options={{ title: 'Add a car' }}
+        />
+        <GarageStack.Screen
+          name="StartJob"
+          component={StartJobScreen}
+          options={{ title: 'Start a job' }}
+        />
+        <GarageStack.Screen
+          name="JobDetail"
+          component={JobDetailScreen}
+          options={{ title: 'Job' }}
         />
         <GarageStack.Screen
           name="CarDashboard"
           component={CarDashboardScreen}
-          options={({ navigation, route }) => ({
-            title: '',
-            headerRight: () => CarDashboardHeaderRight({ navigation, route }),
-          })}
-        />
-        <GarageStack.Screen
-          name="PartsTracker"
-          component={PartsTrackerScreen}
-          options={{ title: 'Parts tracker' }}
+          options={({ navigation, route }) =>
+            vehicleHeaderOptions(navigation, route.params.vehicleId)
+          }
         />
         <GarageStack.Screen
           name="AddPart"
           component={AddPartScreen}
-          options={{
-            title: 'Add part',
-          }}
-        />
-        <GarageStack.Screen
-          name="PartsChecklist"
-          component={PartsChecklistScreen}
-          options={({ navigation, route }) => ({
-            title: '',
-            headerTitleAlign: 'left',
-            headerStyle: { backgroundColor: colors.surface },
-            headerTitle: () => PartsChecklistHeaderTitle({ route }),
-            headerRight: () => PartsChecklistHeaderRight({ navigation, route }),
-          })}
+          options={({ route }) => addPartHeaderOptions(route.params.vehicleId)}
         />
         <GarageStack.Screen
           name="PartDetail"
           component={PartDetailScreen}
-          options={{ title: 'Part detail' }}
-        />
-        <GarageStack.Screen
-          name="FindPart"
-          component={FindPartScreen}
-          options={{ title: 'Find part' }}
-        />
-        <GarageStack.Screen
-          name="BudgetCar"
-          component={BudgetCarScreen}
-          options={{ title: 'Budget' }}
-        />
-        <GarageStack.Screen
-          name="DataAndStorage"
-          component={DataAndStorageScreen}
-          options={{ title: 'Data & Storage' }}
+          options={({ route }) => partDetailHeaderOptions(route.params.partId)}
         />
         <GarageStack.Screen
           name="Export"
@@ -192,27 +237,25 @@ export function RootNavigator() {
         <GarageStack.Screen
           name="About"
           component={AboutScreen}
-          options={{
-            title: '',
-            headerStyle: { backgroundColor: colors.bg },
-          }}
+          options={{ title: 'About' }}
+        />
+        <GarageStack.Screen
+          name="Account"
+          component={AccountScreen}
+          options={{ title: 'Account' }}
         />
         <GarageStack.Screen
           name="Licenses"
           component={LicensesScreen}
-          options={{
-            title: 'Licenses',
-            headerStyle: { backgroundColor: colors.bg },
-          }}
+          options={{ title: 'Licenses' }}
         />
-        <GarageStack.Screen
-          name="ApiConnection"
-          component={ApiConnectionScreen}
-          options={{
-            title: 'API Connection',
-            headerStyle: { backgroundColor: colors.bg },
-          }}
-        />
+        {__DEV__ ? (
+          <GarageStack.Screen
+            name="ApiConnection"
+            component={ApiConnectionScreen}
+            options={{ title: 'Catalogue connection' }}
+          />
+        ) : null}
       </GarageStack.Navigator>
     </NavigationContainer>
   );

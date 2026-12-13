@@ -1,4 +1,4 @@
-import type { CatalogConfidence, Vehicle } from '../types';
+import type { CatalogConfidence } from '../types';
 
 export type CatalogProvenanceInput = {
   source?: string | null;
@@ -109,16 +109,4 @@ export function getCatalogProvenanceLabel(
     return CATALOGUE_MARKED_VERIFIED_LABEL;
   }
   return null;
-}
-
-export function getStoredVehicleProvenanceLabel(
-  vehicle: Pick<Vehicle, 'catalogConfidence' | 'independentlyVerified'>,
-): string | null {
-  if (vehicle.catalogConfidence == null) {
-    return null;
-  }
-  return getCatalogProvenanceLabel({
-    confidence: vehicle.catalogConfidence,
-    independentlyVerified: false,
-  });
 }

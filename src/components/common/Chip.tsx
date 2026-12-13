@@ -1,6 +1,6 @@
 import React from 'react';
-import {Pressable, StyleSheet, Text} from 'react-native';
-import {colors, radius, spacing, typography} from '../../theme';
+import { Pressable, StyleSheet, Text } from 'react-native';
+import { colors, spacing, typography } from '../../theme';
 
 type Props = {
   label: string;
@@ -9,18 +9,20 @@ type Props = {
   stretch?: boolean;
 };
 
-export function Chip({label, selected, onPress, stretch}: Props) {
+export function Chip({ label, selected, onPress, stretch }: Props) {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{selected: !!selected}}
+      accessibilityState={{ selected: !!selected }}
+      hitSlop={spacing.xs}
       style={[
         styles.chip,
         selected && styles.selected,
         stretch && styles.stretch,
-      ]}>
+      ]}
+    >
       <Text style={[styles.label, selected && styles.labelSelected]}>
         {label}
       </Text>
@@ -30,14 +32,11 @@ export function Chip({label, selected, onPress, stretch}: Props) {
 
 const styles = StyleSheet.create({
   chip: {
-    paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    borderRadius: radius.sm,
-    backgroundColor: colors.chipBg,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    marginRight: spacing.sm,
-    marginBottom: spacing.sm,
+    marginRight: spacing.lg,
+    marginBottom: spacing.xs,
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
   },
   stretch: {
     flex: 1,
@@ -45,14 +44,13 @@ const styles = StyleSheet.create({
     marginRight: 0,
   },
   selected: {
-    backgroundColor: colors.chipActive,
-    borderColor: colors.accentDim,
+    borderBottomColor: colors.text,
   },
   label: {
-    ...typography.caption,
+    ...typography.body,
     color: colors.textMuted,
   },
   labelSelected: {
-    color: colors.accent,
+    color: colors.text,
   },
 });

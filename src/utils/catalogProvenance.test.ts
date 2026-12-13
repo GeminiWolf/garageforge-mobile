@@ -1,7 +1,6 @@
 import {
   CATALOGUE_MARKED_VERIFIED_LABEL,
   getCatalogProvenanceLabel,
-  getStoredVehicleProvenanceLabel,
   resolveCatalogProvenance,
 } from './catalogProvenance';
 
@@ -153,30 +152,6 @@ describe('catalogue status wording', () => {
       getCatalogProvenanceLabel(
         resolveCatalogProvenance({ catalog_confidence: 'unknown' }),
       ),
-    ).toBe('Unknown');
-  });
-});
-
-describe('getStoredVehicleProvenanceLabel', () => {
-  it('does not label vehicles saved before provenance was stored', () => {
-    expect(getStoredVehicleProvenanceLabel({})).toBeNull();
-  });
-
-  it('does not treat a stored independentlyVerified flag as independent proof', () => {
-    expect(
-      getStoredVehicleProvenanceLabel({ independentlyVerified: true }),
-    ).toBeNull();
-    expect(
-      getStoredVehicleProvenanceLabel({
-        catalogConfidence: 'verified',
-        independentlyVerified: true,
-      }),
-    ).toBe(CATALOGUE_MARKED_VERIFIED_LABEL);
-  });
-
-  it('keeps unknown as unknown on stored vehicles', () => {
-    expect(
-      getStoredVehicleProvenanceLabel({ catalogConfidence: 'unknown' }),
     ).toBe('Unknown');
   });
 });

@@ -1,24 +1,21 @@
-import { View, StyleSheet } from 'react-native';
 import React from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import type { CurrencyCode, TrackedPart } from '../../types';
-import { Card } from '../common/Card';
-import { Badge } from '@react-navigation/elements';
-import { colors, spacing } from '../../theme';
+import { colors, fontFamily, spacing, tabularNums } from '../../theme';
 import { Text } from '../common/Text';
-import { withOpacity } from '../../utils/withOpacity';
+import { StatusPill } from '../common/StatusPill';
+import { hasPartEstimate } from '../../utils/partEstimate';
 import { formatMoney } from '../../utils/formatMoney';
-
-const PRIORITY_LABELS: Record<TrackedPart['priority'], string> = {
-  urgent: 'Urgent',
-  soon: 'Soon',
-  someday: 'Someday',
-};
+import { STATUS_LABELS } from '../../utils/partStatus';
 
 type Props = {
   index?: number;
   part: TrackedPart;
   vehicleLabel: string;
   currency?: CurrencyCode;
+  onPress?: () => void;
+  /** Thin line under the row (off for the last row in a panel). */
+  divider?: boolean;
 };
 
 export default function BudgetPartItem({
@@ -26,69 +23,89 @@ export default function BudgetPartItem({
   part,
   vehicleLabel,
   currency = 'ZAR',
+  onPress,
+  divider = false,
 }: Props) {
-  const priorityBadgeColor = colors[`${part.priority}`];
-
-  return (
-    <Card backgroundColor="slate800" gap="md" style={styles.container}>
-      <View style={[styles.row, { gap: spacing.sm }]}>
-        <View>
-          <Badge size={25} visible={true} style={styles.badge}>
-            {index?.toString()}
-          </Badge>
-        </View>
-        <View style={styles.gapXs}>
-          <Text tone="white">{part.name}</Text>
-          <Text size="sm" tone="slate">
-            {vehicleLabel}
-          </Text>
-        </View>
+  const estimated = hasPartEstimate(part);
+  const urgent = part.priority === 'urgent';
+  const content = (
+    <>
+      <View style={styles.indexBubble}>
+        <Text style={styles.index}>{index ?? ''}</Text>
       </View>
-      <View style={[styles.alignRight]}>
-        <Badge
-          size={22}
-          visible={true}
-          style={[
-            styles.priorityBadge,
-            {
-              backgroundColor: withOpacity(priorityBadgeColor, 0.15),
-              color: priorityBadgeColor,
-            },
-          ]}
-        >
-          {PRIORITY_LABELS[part.priority]}
-        </Badge>
-        <Text tone="accent">{formatMoney(part.estimatedCost, currency)}</Text>
+      <View style={styles.body}>
+        <Text weight="medium" style={styles.name}>
+          {part.name}
+        </Text>
+        <Text size="md" tone="muted" numberOfLines={1}>
+          {vehicleLabel} · {STATUS_LABELS[part.status]}
+        </Text>
+        {urgent ? <StatusPill tone="danger" label="Urgent" /> : null}
       </View>
-    </Card>
+      <Text
+        weight="medium"
+        tone={estimated ? 'default' : 'muted'}
+        style={tabularNums}
+      >
+        {estimated ? formatMoney(part.estimatedCost, currency) : 'No price'}
+      </Text>
+    </>
   );
+
+  const rowStyle = [styles.row, divider && styles.divider];
+
+  if (onPress) {
+    return (
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={[
+          `${index ?? ''}. ${part.name}`,
+          vehicleLabel,
+          urgent ? 'urgent' : null,
+          estimated
+            ? formatMoney(part.estimatedCost, currency)
+            : 'no price yet',
+        ]
+          .filter(Boolean)
+          .join(', ')}
+        style={({ pressed }) => [...rowStyle, pressed && styles.pressed]}
+      >
+        {content}
+      </Pressable>
+    );
+  }
+
+  return <View style={rowStyle}>{content}</View>;
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
+    minHeight: 64,
+    paddingVertical: 14,
+    gap: spacing.md,
   },
-  badge: {
-    backgroundColor: colors.slate600,
-    color: colors.white,
+  divider: {
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borderSubtle,
   },
-  priorityBadge: {
-    backgroundColor: colors.accent,
-    color: colors.white,
-    borderRadius: 8,
+  pressed: { opacity: 0.72 },
+  indexBubble: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: colors.neutralSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  alignRight: {
-    alignItems: 'flex-end',
-    gap: spacing.xs,
+  index: {
+    fontFamily: fontFamily.semibold,
+    fontSize: 13,
+    color: colors.neutralText,
+    fontVariant: ['tabular-nums'],
   },
-  gapXs: {
-    gap: spacing.xs,
-  },
+  body: { flex: 1, minWidth: 0, gap: 4 },
+  name: { fontSize: 16, lineHeight: 22 },
 });

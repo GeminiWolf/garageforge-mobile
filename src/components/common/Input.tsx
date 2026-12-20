@@ -6,8 +6,9 @@ import {
   type StyleProp,
   type TextInputProps as RNTextInputProps,
   type ViewStyle,
+  type TextStyle,
 } from 'react-native';
-import { colors, fontFamily, radius as themeRadius, spacing } from '../../theme';
+import { colors, fontFamily, spacing } from '../../theme';
 import { Text } from './Text';
 
 type Padding = 'none' | 'sm' | 'md' | 'lg';
@@ -15,6 +16,8 @@ type Radius = 'sm' | 'md' | 'lg' | 'xl' | 'full';
 type Size = 'sm' | 'md' | 'lg';
 
 type Props = Omit<RNTextInputProps, 'style'> & {
+  inputRef?: React.Ref<RNTextInput>;
+  appearance?: 'underline' | 'outlined';
   label?: string;
   helper?: string;
   error?: string;
@@ -24,46 +27,29 @@ type Props = Omit<RNTextInputProps, 'style'> & {
   padding?: Padding | number;
   radius?: Radius;
   containerStyle?: StyleProp<ViewStyle>;
-  inputStyle?: StyleProp<ViewStyle>;
-};
-
-const PADDING: Record<Padding, number> = {
-  none: 0,
-  sm: spacing.sm,
-  md: spacing.md,
-  lg: spacing.lg,
-};
-
-const RADIUS: Record<Radius, number> = {
-  sm: themeRadius.sm,
-  md: themeRadius.md,
-  lg: themeRadius.lg,
-  xl: themeRadius.xl,
-  full: 9999,
+  inputStyle?: StyleProp<TextStyle>;
 };
 
 const SIZE_STYLES: Record<
   Size,
-  {minHeight: number; fontSize: number; padding: Padding}
+  { minHeight: number; fontSize: number; padding: Padding }
 > = {
-  sm: {minHeight: 36, fontSize: 12, padding: 'sm'},
-  md: {minHeight: 48, fontSize: 14, padding: 'md'},
-  lg: {minHeight: 56, fontSize: 16, padding: 'lg'},
+  sm: { minHeight: 36, fontSize: 12, padding: 'sm' },
+  md: { minHeight: 48, fontSize: 14, padding: 'md' },
+  lg: { minHeight: 56, fontSize: 16, padding: 'lg' },
 };
 
-function resolvePadding(padding: Padding | number): number {
-  return typeof padding === 'number' ? padding : PADDING[padding];
-}
-
 export function Input({
+  inputRef,
+  appearance = 'underline',
   label,
   helper,
   error,
   leftSection,
   rightSection,
   size = 'md',
-  padding,
-  radius = 'md',
+  padding: _padding,
+  radius: _radius,
   containerStyle,
   inputStyle,
   editable = true,
@@ -75,17 +61,11 @@ export function Input({
   const [focused, setFocused] = useState(false);
   const hasError = Boolean(error);
   const sizeStyle = SIZE_STYLES[size];
-  const resolvedPadding = resolvePadding(padding ?? sizeStyle.padding);
 
   return (
     <View style={containerStyle}>
       {label ? (
-        <Text
-          variant="label"
-          tone="muted"
-          transform="uppercase"
-          style={styles.label}
-        >
+        <Text variant="label" tone="muted" style={styles.label}>
           {label}
         </Text>
       ) : null}
@@ -94,19 +74,24 @@ export function Input({
         style={[
           styles.field,
           {
-            borderRadius: RADIUS[radius],
-            paddingHorizontal: resolvedPadding,
             minHeight: sizeStyle.minHeight,
           },
+          appearance === 'outlined' && styles.fieldOutlined,
           focused && styles.fieldFocused,
+          focused && appearance === 'outlined' && styles.outlinedFocused,
           hasError && styles.fieldError,
+          hasError && appearance === 'outlined' && styles.outlinedError,
           !editable && styles.fieldDisabled,
         ]}
       >
         {leftSection != null ? (
           <View style={styles.section}>
             {typeof leftSection === 'string' ? (
-              <Text tone="slate" weight="semibold" size={size === 'lg' ? 'md' : size}>
+              <Text
+                tone="slate"
+                weight="semibold"
+                size={size === 'lg' ? 'md' : size}
+              >
                 {leftSection}
               </Text>
             ) : (
@@ -117,7 +102,9 @@ export function Input({
 
         <RNTextInput
           {...rest}
+          ref={inputRef}
           editable={editable}
+          accessibilityLabel={rest.accessibilityLabel ?? label}
           placeholderTextColor={placeholderTextColor}
           onFocus={event => {
             setFocused(true);
@@ -130,7 +117,7 @@ export function Input({
           style={[
             styles.input,
             {
-              paddingVertical: resolvedPadding,
+              paddingVertical: spacing.sm,
               fontSize: sizeStyle.fontSize,
             },
             inputStyle,
@@ -140,7 +127,11 @@ export function Input({
         {rightSection != null ? (
           <View style={styles.section}>
             {typeof rightSection === 'string' ? (
-              <Text tone="muted" weight="semibold" size={size === 'lg' ? 'md' : size}>
+              <Text
+                tone="muted"
+                weight="semibold"
+                size={size === 'lg' ? 'md' : size}
+              >
                 {rightSection}
               </Text>
             ) : (
@@ -167,19 +158,31 @@ const styles = StyleSheet.create({
   label: {
     marginBottom: spacing.sm,
   },
+  outlinedFocused: { borderColor: colors.accent },
+  outlinedError: { borderColor: colors.danger },
   field: {
+    paddingHorizontal: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: 'transparent',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
     gap: spacing.sm,
   },
+  fieldOutlined: {
+    backgroundColor: colors.surfaceRaised,
+    borderWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: colors.borderSubtle,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+  },
   fieldFocused: {
-    borderColor: colors.accent,
+    borderBottomColor: colors.accent,
+    borderBottomWidth: 1,
   },
   fieldError: {
-    borderColor: colors.danger,
+    borderBottomColor: colors.danger,
   },
   fieldDisabled: {
     opacity: 0.55,

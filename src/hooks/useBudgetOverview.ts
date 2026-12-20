@@ -1,29 +1,15 @@
 import { useEffect, useMemo } from 'react';
 import { useGarageStore } from '../store/garageStore';
-import type { TrackedPart } from '../types';
-import {
-  getBudgetOverview,
-  getBudgetPeriodSyncPatch,
-  getCommittedSpend,
-  type BudgetOverview,
-} from '../utils/budgetStatus';
+import type { TrackedPart } from '../types/garage';
+import { getBudgetOverview, type BudgetOverview } from '../utils/budgetStatus';
 
 export function useBudgetOverview(parts: TrackedPart[]): BudgetOverview {
   const settings = useGarageStore(s => s.settings);
-  const updateSettings = useGarageStore(s => s.updateSettings);
-  const allTrackedParts = useGarageStore(s => s.trackedParts);
-
-  const garageCommittedSpend = useMemo(
-    () => getCommittedSpend(allTrackedParts),
-    [allTrackedParts],
-  );
+  const syncBudgetPeriod = useGarageStore(s => s.syncBudgetPeriod);
 
   useEffect(() => {
-    const patch = getBudgetPeriodSyncPatch(settings, garageCommittedSpend);
-    if (patch != null) {
-      updateSettings(patch);
-    }
-  }, [garageCommittedSpend, settings, updateSettings]);
+    syncBudgetPeriod();
+  }, [syncBudgetPeriod]);
 
   return useMemo(
     () => getBudgetOverview({ parts, settings }),

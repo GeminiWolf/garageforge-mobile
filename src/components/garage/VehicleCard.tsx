@@ -1,135 +1,168 @@
 import React from 'react';
+import { ChevronRight } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Car, ChevronRight, Wrench } from 'lucide-react-native';
-import type { Vehicle } from '../../types';
-import { getVehicleHealth } from '../../utils/healthSummary';
-import type { TrackedPart } from '../../types';
-import { colors, radius, spacing, typography } from '../../theme';
-import { Text } from '../common/Text';
-import { Card } from '../common/Card';
-import { Divider } from '../common/Divider';
-import { getBudgetParts, sumEstimatedCost } from '../../utils/budgetPlanner';
-import { formatMoney } from '../../utils/formatMoney';
+import type { TrackedPart, Vehicle } from '../../types';
+import { colors, radius, spacing, tabularNums } from '../../theme';
 import { useGarageStore } from '../../store/garageStore';
+import { getCommittedSpend } from '../../utils/budgetStatus';
+import { formatMoney } from '../../utils/formatMoney';
+import { carSubtitle, carTitle } from '../../utils/carInfo';
+import { getVehicleHealth } from '../../utils/healthSummary';
+import { Button } from '../common/Button';
+import { ProgressBar } from '../common/ProgressBar';
+import { StatusPill } from '../common/StatusPill';
+import { Text } from '../common/Text';
+import { MakeBadge } from './MakeBadge';
+import { PlateChip } from './PlateChip';
 
 type Props = {
   vehicle: Vehicle;
   parts: TrackedPart[];
   onPress: () => void;
+  onAddParts: () => void;
+  onLongPress?: () => void;
 };
 
-export function VehicleCard({ vehicle, parts, onPress }: Props) {
-  const health = getVehicleHealth(parts);
-  const title = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
-  const meta = [vehicle.trim, vehicle.engine].filter(Boolean).join(' · ');
+export function VehicleCard({
+  vehicle,
+  parts,
+  onPress,
+  onAddParts,
+  onLongPress,
+}: Props) {
   const currency = useGarageStore(s => s.settings.currency);
-  const totalEstimatedCost = sumEstimatedCost(getBudgetParts(parts));
+  const health = getVehicleHealth(parts);
+  const title = carTitle(vehicle);
+  const installed = parts.filter(part => part.status === 'installed').length;
+  const toSource = health.neededCount + health.sourcingCount;
+  const spentOrOrdered = getCommittedSpend(parts);
+  const progressLabel = `${installed} of ${parts.length} installed`;
 
   return (
     <Pressable
+      testID={`vehicle-${vehicle.id}`}
       onPress={onPress}
+      onLongPress={onLongPress}
+      delayLongPress={400}
       accessibilityRole="button"
-      accessibilityLabel={`${title}, ${health.summary}`}
-      accessibilityHint="Opens car dashboard"
-      style={({ pressed }) => pressed && styles.pressed}
+      accessibilityLabel={`${title}, ${
+        parts.length ? progressLabel : 'no parts yet'
+      }`}
+      accessibilityHint="Opens this car. Touch and hold to remove."
+      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
-      <Card style={styles.card} padding={spacing.xl}>
-        <View style={styles.content}>
-          <View style={styles.iconWrap} accessible={false}>
-            <Car size={22} color={colors.accent} />
-          </View>
-          <View style={styles.body}>
-            <Text style={styles.year}>{vehicle.year}</Text>
-            <Text size="lg" weight="bold" style={styles.name}>
-              {vehicle.make} {vehicle.model}
-            </Text>
-            {meta ? <Text style={styles.meta}>{meta}</Text> : null}
-          </View>
-          <ChevronRight size={18} color={colors.textDim} accessible={false} />
-        </View>
-        <Divider />
-        <View style={[styles.footer, styles.row, styles.spaceBetween]}>
-          <View style={styles.row}>
-            <Wrench size={16} color={colors.accent} />
-            <Text>{`${parts.length} parts needed`}</Text>
-          </View>
-          <View style={styles.costContent}>
-            <Text size="xs">Estimated Cost</Text>
+      <View style={styles.identity}>
+        <MakeBadge vehicle={vehicle} size={44} />
+        <View style={styles.body}>
+          <Text
+            variant="subtitle"
+            weight="semibold"
+            style={styles.name}
+            numberOfLines={1}
+          >
+            {title}
+          </Text>
+          <View style={styles.subtitleRow}>
             <Text
-              tone="accent"
-              weight="semibold"
-              style={styles.tabularNums}
+              size="md"
+              tone="muted"
+              numberOfLines={2}
+              style={styles.shrink}
             >
-              {formatMoney(totalEstimatedCost, currency)}
+              {carSubtitle(vehicle)}
             </Text>
+            {vehicle.plate ? <PlateChip plate={vehicle.plate} /> : null}
           </View>
         </View>
-      </Card>
+        <ChevronRight size={20} color={colors.textDim} />
+      </View>
+
+      {parts.length === 0 ? (
+        <View style={styles.emptyRow}>
+          <Text size="md" tone="muted">
+            No parts yet
+          </Text>
+          <Button
+            label="Add parts"
+            variant="secondary"
+            size="sm"
+            onPress={onAddParts}
+          />
+        </View>
+      ) : (
+        <>
+          <View style={styles.progress}>
+            <View style={styles.progressLabels}>
+              <Text size="md">{progressLabel}</Text>
+              {spentOrOrdered > 0 ? (
+                <Text size="md" tone="muted" style={tabularNums}>
+                  {`${formatMoney(spentOrOrdered, currency)} spent`}
+                </Text>
+              ) : null}
+            </View>
+            <ProgressBar
+              value={installed}
+              max={parts.length}
+              accessibilityLabel={progressLabel}
+            />
+          </View>
+
+          {health.urgentCount || health.orderedCount || toSource ? (
+            <View style={styles.pills}>
+              {health.urgentCount ? (
+                <StatusPill
+                  size="md"
+                  tone="danger"
+                  dot
+                  label={`${health.urgentCount} urgent`}
+                />
+              ) : null}
+              {health.orderedCount ? (
+                <StatusPill
+                  size="md"
+                  tone="warning"
+                  label={`${health.orderedCount} awaiting delivery`}
+                />
+              ) : null}
+              {toSource ? (
+                <StatusPill
+                  size="md"
+                  tone="neutral"
+                  label={`${toSource} to source`}
+                />
+              ) : null}
+            </View>
+          ) : null}
+        </>
+      )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surface,
+    padding: 18,
+    backgroundColor: colors.surfaceRaised,
+    borderRadius: radius.xl,
     borderWidth: 1,
     borderColor: colors.borderSubtle,
+    gap: spacing.lg,
   },
-  content: {
+  pressed: { opacity: 0.85 },
+  identity: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  body: { flex: 1, minWidth: 0, gap: 4 },
+  subtitleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  shrink: { flexShrink: 1 },
+  name: { fontSize: 18, lineHeight: 24 },
+  emptyRow: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  spaceBetween: {
     justifyContent: 'space-between',
+    borderTopWidth: 1,
+    borderTopColor: colors.borderSubtle,
+    paddingTop: 14,
   },
-  pressed: {
-    opacity: 0.9,
-  },
-  iconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.md,
-    backgroundColor: colors.surfaceRaised,
-    borderWidth: 1,
-    borderColor: colors.textDim,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.md,
-  },
-  body: {
-    flex: 1,
-  },
-  year: {
-    ...typography.label,
-    color: colors.accent,
-    textTransform: 'uppercase',
-  },
-  name: {
-    color: colors.white,
-    marginTop: 2,
-  },
-  meta: {
-    color: colors.graySoft,
-    marginTop: 2,
-  },
-  health: {
-    ...typography.caption,
-    color: colors.textDim,
-    marginTop: spacing.sm,
-  },
-  footer: {
-    width: '100%',
-  },
-  costContent: {
-    alignItems: 'flex-end',
-    gap: 2,
-  },
-  tabularNums: {
-    fontVariant: ['tabular-nums'],
-  },
+  progress: { gap: spacing.sm },
+  progressLabels: { flexDirection: 'row', justifyContent: 'space-between' },
+  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

@@ -10,21 +10,17 @@ export type GarageStackParamList = {
   GarageHome: NavigatorScreenParams<RootTabParamList> | undefined;
   AddVehicle: undefined;
   CarDashboard: { vehicleId: string };
-  PartsTracker: { vehicleId: string };
+  /** Search for a returning car before adding a new one. */
+  FindCar: undefined;
+  StartJob: { vehicleId: string };
+  JobDetail: { jobId: string };
   AddPart: { vehicleId: string };
   PartDetail: { partId: string };
-  PartsChecklist: { vehicleId: string };
-  FindPart: {
-    vehicleId: string;
-    partNumber?: string;
-    category?: string;
-    catalogPartId?: string;
-  };
-  BudgetCar: { vehicleId: string };
-  DataAndStorage: undefined;
   Export: undefined;
   About: undefined;
   Licenses: undefined;
+  Account: undefined;
+  Welcome: undefined;
   ApiConnection: undefined;
 };
 

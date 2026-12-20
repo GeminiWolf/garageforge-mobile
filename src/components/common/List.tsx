@@ -29,6 +29,10 @@ type ListItemProps = {
   style?: StyleProp<ViewStyle>;
   rightSection?: ReactNode;
   value?: string;
+  /** "danger" for destructive rows such as deleting an account. */
+  tone?: 'default' | 'danger';
+  /** Arrow on the right; off for rows that act instead of opening a screen. */
+  chevron?: boolean;
 };
 
 function ListView({ children, style }: ListViewProps) {
@@ -56,28 +60,24 @@ function ListItem({
   style,
   rightSection,
   value,
+  tone = 'default',
+  chevron = true,
 }: ListItemProps) {
   const Icon = icon != null ? getListIcon(icon) : null;
   const accessibilityLabel = getListItemAccessibilityLabel(label, description);
   const content = (
     <>
       {Icon != null ? (
-        <View style={styles.iconWrap} accessible={false}>
-          <Icon size={18} color={colors.accent} />
+        <View accessible={false}>
+          <Icon size={18} color={colors.textMuted} />
         </View>
       ) : null}
       <View style={styles.body}>
-        <Text tone="white" weight="semibold">
+        <Text weight="medium" tone={tone === 'danger' ? 'danger' : 'default'}>
           {label}
         </Text>
         {description != null && description !== '' ? (
-          <Text
-            size="sm"
-            tone="muted"
-            weight="semibold"
-            numberOfLines={1}
-            ellipsizeMode="middle"
-          >
+          <Text size="md" tone="muted" numberOfLines={2}>
             {description}
           </Text>
         ) : null}
@@ -87,11 +87,11 @@ function ListItem({
       ) : (
         <View style={styles.chevronWrap}>
           {value && (
-            <Text tone="accent" size="sm">
+            <Text tone="muted" size="md">
               {value}
             </Text>
           )}
-          {onPress != null ? (
+          {onPress != null && chevron ? (
             <ChevronRight size={18} color={colors.textDim} accessible={false} />
           ) : null}
         </View>
@@ -129,27 +129,24 @@ export const List = {
 };
 
 const styles = StyleSheet.create({
+  // Rows grouped in one rounded panel.
   view: {
     alignSelf: 'stretch',
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.xl,
+    backgroundColor: colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
   },
   item: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     paddingVertical: spacing.md,
+    minHeight: 52,
   },
   pressed: {
-    opacity: 0.85,
-  },
-  iconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surfaceRaised,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
+    opacity: 0.72,
   },
   body: {
     flex: 1,
@@ -157,6 +154,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     marginVertical: 0,
+    backgroundColor: colors.borderSubtle,
   },
   chevronWrap: {
     flexDirection: 'row',

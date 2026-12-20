@@ -1,4 +1,4 @@
-# Google Play listing — Garage Forge 2.1.0
+# Google Play listing — Garage Forge 2.2.0
 
 Ready to paste into Play Console. Screenshots are in `store/screenshots/`
 (1080×2160, phone). Upload them in the numbered order.
@@ -95,7 +95,7 @@ account or personal data, so they are not user data.
 ## Closed testing (before production)
 
 1. Play Console → Testing → Closed testing → create a track (e.g. "Beta").
-2. Upload `app-release.aab` (version 2.1.0, code 10).
+2. Upload `app-release.aab` (version 2.2.0, code 11).
 3. Add testers by email list or Google Group. If your developer account is a
    personal one created after November 2023, Google requires at least 12
    testers opted in for 14 days in a row before you can apply for production.
